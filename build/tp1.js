@@ -18,12 +18,15 @@ function serve(port) {
     res.writeHead(200, { 'content-type': TYPES[path.extname(f)] || 'application/octet-stream', 'cache-control': 'max-age=600' });
     fs.createReadStream(f).pipe(res);
   });
-  return new Promise(r => srv.listen(port, '127.0.0.1', () => r({ srv, hits })));
+  // the usual port, or any free one when another program holds it (the address only has to stay the same within this run)
+  return new Promise((r, j) => {
+    srv.once('error', e => { if (e.code === 'EADDRINUSE') srv.listen(0, '127.0.0.1'); else j(e); });
+    srv.listen(port, '127.0.0.1', () => r({ srv, hits, port: srv.address().port }));
+  });
 }
 
 (async () => {
-  const PORT = 8765;
-  const { srv, hits } = await serve(PORT);
+  const { srv, hits, port: PORT } = await serve(8765);
   const browser = await chromium.launch();
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true });
   const page = await ctx.newPage();

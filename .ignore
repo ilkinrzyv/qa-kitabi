@@ -1,0 +1,7 @@
+# ripgrep (and so Claude's Grep/Glob) skips these: generated copies, vendored files and the local Serena junction.
+# Read a file here by its path if it is ever needed. See notes/tooling.md.
+docs/
+dist/
+libs/
+fonts/
+code/
