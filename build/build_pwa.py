@@ -19,6 +19,11 @@ app_js = rd(os.path.join(BASE, 'app.js'))
 pwa_js = rd(os.path.join(BASE, 'pwa.js'))
 sw_tpl = rd(os.path.join(BASE, 'sw.template.js'))
 
+# the version docs/ has now: a rebuild with the same content keeps it (see VERSION below)
+PREV_VERSION = None
+if os.path.exists(os.path.join(OUT, 'sw.js')):
+    _m = re.search(r"const VERSION = '([^']+)'", open(os.path.join(OUT, 'sw.js'), encoding='utf-8').read())
+    PREV_VERSION = _m.group(1) if _m else None
 shutil.rmtree(OUT, ignore_errors=True)
 for d in ('fonts', 'libs', 'icons'):
     os.makedirs(os.path.join(OUT, d))
@@ -153,7 +158,9 @@ for part in (css, app_js, pwa_js, sw_tpl, book_js, INDEX, manifest, font_css):
     h.update(part.encode('utf-8'))
 for rel in font_files + icon_files + ['libs/marked.min.js', 'libs/purify.min.js', 'libs/sql-asm.js']:
     h.update(open(os.path.join(OUT, rel), 'rb').read())
-VERSION = datetime.date.today().strftime('%Y.%m.%d') + '-' + h.hexdigest()[:7]
+HASH = h.hexdigest()[:7]
+# same content, same version: a rebuild on another day must not make every reader download an "update" that changes nothing
+VERSION = PREV_VERSION if PREV_VERSION and PREV_VERSION.endswith('-' + HASH) else datetime.date.today().strftime('%Y.%m.%d') + '-' + HASH
 
 wr('pwa.js', pwa_js.replace('__VERSION__', VERSION).replace('__ASSET_COUNT__', str(len(assets))))
 wr('sw.js', sw_tpl.replace('__VERSION__', VERSION).replace('__ASSETS__', json.dumps(assets, ensure_ascii=False, indent=1)))
