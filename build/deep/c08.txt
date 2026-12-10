@@ -25,8 +25,8 @@ EP və BVA “hansı data ilə test edək?” sualına cavab verir. Bu dəyərl�
 **Tapşırıq.** “Səbətdə məhsul sayı 1–10 ola bilər.” Təsadüfi seçilmiş 5 dəyər (3, 4, 5, 6, 7) ilə texnika ilə seçilmiş dəyərləri müqayisə et.
 @addımlar
 1. **Təsadüfi dəst:** 3, 4, 5, 6, 7 — hamısı eyni valid sinifdəndir; invalid siniflər və sərhədlər heç yoxlanmır.
-2. **EP ilə:** valid sinif (1–10) — 5; invalid: 0-dan kiçik və ya 0, 10-dan böyük — 0 və 11; tip — “iki”.
-3. **BVA ilə:** 0, 1, 10, 11 (2 dəyərli).
+2. **EP ilə:** valid sinif (1–10) — 5; invalid: 1-dən kiçik, 10-dan böyük; tip — “iki”.
+3. **BVA ilə:** 0, 1, 10, 11 (2 dəyərli). 0 və 11 invalid sinifləri də təmsil edir (8.4).
 4. **Nəticə:** texnika ilə 6–7 dəyər bütün sinifləri və sərhədləri əhatə edir; təsadüfi 5 dəyər isə yalnız bir sinfi.
 @növbən
 “Kupon kodu 6–12 simvol olmalıdır.” Təsadüfi seçilmiş 4 dəyərlə texnika (EP + BVA) ilə seçilmiş dəyərləri müqayisə et və texnikanın üstünlüyünü 2 cümlə ilə izah et.

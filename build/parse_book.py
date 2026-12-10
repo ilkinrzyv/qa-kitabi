@@ -452,6 +452,162 @@ for chn, qs in quizzes.items():
         else:
             q['sec'] = target['id']
         assert len(q['o']) == 4 and 0 <= q['a'] < 4, q
+# ---------- 6b. lesson mode (lessons/cNN.txt, app.js lm*): one lesson per section, a few small cards each ----------
+# === <sid> [title]       a lesson; its id is the section id (a worked-example lesson may cover more sections, see nümunə)
+# @kart öyrən <title>     teaching card: Markdown; @xətt <lo> <hi|-> [step] draws a number line, @diqqət <text> a warning box
+# @kart yoxla             single choice: question, options "- [x]" / "- [ ]" (one right), @izah explanation; or @sual <quiz id>
+# @kart nümunə [sid]      worked example: empty = the section's deep @nümunə/@addımlar; a sid = that example section's task/steps
+# @kart növbən seç|düz|cüt|variant   exercise: seç = options with one or more [x]; düz = @cavab a | b | c (the order),
+#                         @artıq x | y (distractors); cüt = "- left = right" lines (3+); variant = like yoxla. All take @izah.
+# @kart yadda             last card: empty = deep @yadda + @növbən (written task); or own "- " bullets (no written task)
+LM_ERRS, LM_NOTES = [], []
+LM_KINDS = ('öyrən', 'yoxla', 'nümunə', 'növbən', 'yadda')
+LM_EX = ('seç', 'düz', 'cüt', 'variant')
+LM_SUB = re.compile(r'^@(xətt|diqqət|izah|sual|cavab|artıq)\b[ \t]*(.*)$')
+quiz_by_id = {q['id']: q for qs in quizzes.values() for q in qs}
+sec_by_id = {s['id']: s for c in chapters for s in c['sections']}
+def lm_inline(t):
+    return md.renderInline(t.strip())
+def lm_md(src):
+    """Markdown with @xətt / @diqqət lines turned into placeholders the app draws (lmLineHTML) or styles."""
+    out, buf = [], []
+    def flush():
+        if ''.join(buf).strip():
+            out.append(str(render('\n'.join(buf))))
+        buf.clear()
+    for ln in src.split('\n'):
+        m = LM_SUB.match(ln)
+        if m and m.group(1) == 'xətt':
+            a = m.group(2).split()
+            num = lambda v: float(v.replace(',', '.'))
+            try:
+                lo, hi = num(a[0]), (None if a[1] == '-' else num(a[1]))
+                step = num(a[2]) if len(a) > 2 else 1
+            except (IndexError, ValueError):
+                LM_ERRS.append(f'bad @xətt "{m.group(2)}"'); continue
+            flush()
+            dec = max((len(v.split(',')[1]) if ',' in v else 0) for v in a[:3] if v != '-')
+            out.append(f'<div class="lm-nl" data-lo="{lo}" data-hi="{"" if hi is None else hi}" data-step="{step}" data-dec="{dec}"></div>')
+        elif m and m.group(1) == 'diqqət':
+            flush(); out.append(f'<div class="lm-warn"><p>{lm_inline(m.group(2))}</p></div>')
+        else:
+            buf.append(ln)
+    flush()
+    return ''.join(out)
+def lm_card(sid, head, body):
+    hp = head.split(None, 1)
+    kind = hp[0] if hp else ''
+    arg = hp[1].strip() if len(hp) > 1 else ''
+    where = f'{sid} @kart {head}'
+    if kind not in LM_KINDS:
+        LM_ERRS.append(f'{where}: unknown card kind'); return None
+    sub, main = {}, []
+    cur = None
+    for ln in body.split('\n'):
+        m = LM_SUB.match(ln)
+        if m and m.group(1) in ('izah', 'sual', 'cavab', 'artıq'):
+            cur = m.group(1); sub[cur] = [m.group(2)] if m.group(2) else []
+        elif ln.startswith('@') and not (m and m.group(1) in ('xətt', 'diqqət')):
+            LM_ERRS.append(f'{where}: unknown marker {ln.split()[0]}')
+        elif cur:
+            sub[cur].append(ln)
+        else:
+            main.append(ln)
+    txt = lambda k: '\n'.join(sub.get(k, [])).strip()
+    expl = lm_md(txt('izah')) if txt('izah') else ''
+    opts = [(ln[3] == 'x', ln[6:].strip()) for ln in main if re.match(r'^- \[[ x]\] ', ln)]
+    rest = '\n'.join(ln for ln in main if not re.match(r'^- \[[ x]\] ', ln)).strip()
+    sec = sec_by_id[sid]
+    if kind == 'öyrən':
+        if not arg or not rest:
+            LM_ERRS.append(f'{where}: a teaching card needs a title and text'); return None
+        return {'t': 'öyrən', 'h': lm_inline(arg), 'b': lm_md(rest)}
+    if kind == 'nümunə':
+        src = sec_by_id.get(arg) if arg else sec
+        if arg and (not src or src['kind'] != 'example'):
+            LM_ERRS.append(f'{where}: {arg} is not a worked-example section'); return None
+        if arg:
+            return {'t': 'nümunə', 'sec': arg, 'task': src['task'], 'steps': src['steps']}
+        if not sec.get('x'):
+            LM_ERRS.append(f'{where}: the section has no deep layer'); return None
+        return {'t': 'nümunə', 'sec': sid, 'task': sec['x']['ex']['task'], 'steps': sec['x']['ex']['steps']}
+    if kind == 'yadda':
+        keys = [lm_inline(re.sub(r'^\s*-\s+', '', ln)) for ln in rest.split('\n') if ln.strip()]
+        if keys:
+            return {'t': 'yadda', 'keys': keys}
+        if not sec.get('x'):
+            LM_ERRS.append(f'{where}: no bullets and no deep layer'); return None
+        return {'t': 'yadda', 'keys': sec['x']['keys'], 'try': sec['x']['ex']['try'], 'id': sec['x']['ex']['id']}
+    ex = arg if kind == 'növbən' else 'variant'
+    if ex not in LM_EX:
+        LM_ERRS.append(f'{where}: exercise type must be one of {"/".join(LM_EX)}'); return None
+    card = {'t': 'növbən' if kind == 'növbən' else 'yoxla', 'x': ex}
+    if txt('sual'):
+        q = quiz_by_id.get(txt('sual'))
+        if not q:
+            LM_ERRS.append(f'{where}: unknown quiz id {txt("sual")}'); return None
+        if ex != 'variant' or rest or opts:
+            LM_ERRS.append(f'{where}: @sual takes a whole quiz question, no own text'); return None
+        esc_ = lambda s: htmlmod.escape(s, quote=False)
+        card.update({'q': f'<p>{esc_(q["q"])}</p>', 'o': [esc_(o) for o in q['o']], 'a': [q['a']], 'e': f'<p>{esc_(q["e"])}</p>', 'qid': q['id']})
+        return card
+    if not rest:
+        LM_ERRS.append(f'{where}: no question text'); return None
+    card['q'] = lm_md(rest)
+    card['e'] = expl
+    if not expl:
+        LM_ERRS.append(f'{where}: an exercise needs @izah')
+    if ex in ('variant', 'seç'):
+        right = [i for i, (ok, _) in enumerate(opts) if ok]
+        if len(opts) < 2 or not right or (ex == 'variant' and len(right) != 1):
+            LM_ERRS.append(f'{where}: options need "- [x]" ({"exactly one" if ex == "variant" else "at least one"}) and 2+ in all'); return None
+        card.update({'o': [lm_inline(t) for _, t in opts], 'a': right})
+    elif ex == 'düz':
+        words = [w.strip() for w in txt('cavab').split('|') if w.strip()]
+        extra = [w.strip() for w in txt('artıq').split('|') if w.strip()]
+        if len(words) < 2:
+            LM_ERRS.append(f'{where}: düz needs @cavab with 2+ tiles'); return None
+        card.update({'w': [lm_inline(w) for w in words], 'd': [lm_inline(w) for w in extra]})
+    elif ex == 'cüt':
+        pairs = [ln[2:].split(' = ', 1) for ln in rest.split('\n') if ln.startswith('- ') and ' = ' in ln]
+        q = '\n'.join(ln for ln in rest.split('\n') if not (ln.startswith('- ') and ' = ' in ln)).strip()
+        if len(pairs) < 3 or not q:
+            LM_ERRS.append(f'{where}: cüt needs a question and 3+ "- left = right" lines'); return None
+        card.update({'q': lm_md(q), 'p': [[lm_inline(l), lm_inline(r)] for l, r in pairs]})
+    return card
+lessons = {}
+lm_cards = 0
+for f in sorted(glob.glob(os.path.join(BASE, 'lessons', 'c*.txt'))):
+    raw = open(f, encoding='utf-8').read()
+    lblocks = re.split(r'^=== (\S+)[ \t]*(.*)$', raw, flags=re.M)
+    if lblocks[0].strip():
+        LM_ERRS.append(f'{os.path.basename(f)}: text before the first === block')
+    for i in range(1, len(lblocks), 3):
+        sid, ltitle, body = lblocks[i], lblocks[i + 1].strip(), lblocks[i + 2]
+        if sid not in sec_by_id:
+            LM_ERRS.append(f'lesson: unknown section {sid}'); continue
+        chid = next(c['id'] for c in chapters if any(s['id'] == sid for s in c['sections']))
+        parts_ = re.split(r'^@kart[ \t]+(.*)$', body, flags=re.M)
+        if parts_[0].strip():
+            LM_ERRS.append(f'{sid}: text before the first @kart')
+        cards = [lm_card(sid, parts_[j].strip(), parts_[j + 1].strip('\n')) for j in range(1, len(parts_), 2)]
+        cards = [c for c in cards if c]
+        if not cards:
+            LM_ERRS.append(f'{sid}: a lesson without cards'); continue
+        if cards[-1]['t'] != 'yadda' or any(c['t'] == 'yadda' for c in cards[:-1]):
+            LM_ERRS.append(f'{sid}: "yadda" must be the last card, once')
+        if not (5 <= len(cards) <= 8):
+            LM_NOTES.append(f'{sid}: {len(cards)} cards (5–8 is the aim)')
+        secs = [sid] + [c['sec'] for c in cards if c['t'] == 'nümunə' and c['sec'] != sid]
+        L = lessons.setdefault(chid, {'order': [], 'ls': {}})
+        L['order'].append(sid)
+        L['ls'][sid] = {'title': ltitle or sec_by_id[sid]['title'], 'num': sec_by_id[sid]['num'], 'secs': list(dict.fromkeys(secs)), 'cards': cards}
+        lm_cards += len(cards)
+for e in LM_ERRS:
+    print('ERR lesson', e, file=sys.stderr)
+for e in LM_NOTES:
+    print('NOTE lesson', e, file=sys.stderr)
+errors += len(LM_ERRS)
 # ---------- 6c. "say it in an interview" lines for every glossary term (interview.json, keyed by English term) ----------
 say = json.load(open(os.path.join(BASE, 'interview.json'), encoding='utf-8'))
 for g in glossary:
@@ -1050,7 +1206,7 @@ for c in chapters:
             s['x']['short'], k = gl_wrap(s['x']['short'], rx, idx, 2); gl_total += k
 print('glossary links', gl_total)
 out = {'title': 'QA Kitabı: Sıfırdan Peşəkar Testerə', 'parts': parts, 'chapters': chapters,
-       'glossary': glossary, 'quizzes': quizzes, 'store': store, 'devtools': devtools, 'bughunt': bughunt,'playwright': playwright, 'ivsim': ivsim, 'rpscript': rpscript, 'english': english, 'api': api, 'sql': sqlcfg, 'git': gitcfg, 'ctfl': ctfl}
+       'glossary': glossary, 'quizzes': quizzes, 'store': store, 'devtools': devtools, 'bughunt': bughunt,'playwright': playwright, 'ivsim': ivsim, 'rpscript': rpscript, 'english': english, 'api': api, 'sql': sqlcfg, 'git': gitcfg, 'ctfl': ctfl, 'lessons': lessons}
 json.dump(out, open(OUT, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 
 # ---------- 7. report ----------
@@ -1074,5 +1230,6 @@ for ch in chapters:
             extra += f" k{len(s['items'])}"
     print(f"  {ch['id']:4} {ch['kind']:9} {str(ch['num']):5} secs={len(ch['sections']):2} {kinds} {extra} | {ch['title'][:50]}")
 print('deep layers', deep_count, 'missing', len(deep_missing))
+print('lessons', sum(len(L['order']) for L in lessons.values()), 'cards', lm_cards)
 print('total sections', tot_sec, 'glossary', len(glossary), 'quiz chapters', len(quizzes), 'quiz q', sum(len(v) for v in quizzes.values()), 'compare cards', cmp_count, 'sorting', srt_count, 'interactive', ix_count, 'store scenarios', len(sc_ids), 'traces', tr_count, 'interview lines', sum(1 for g in glossary if g.get('say')), 'errors', errors)
 print('json bytes', os.path.getsize(OUT))

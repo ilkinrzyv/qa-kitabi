@@ -1,0 +1,265 @@
+=== c8s1
+@kart öyrən Hər dəyəri yoxlamaq olmur
+Tam test mümkün deyil (Prinsip 2). Yaş sahəsi 18–60 arası qəbul edirsə, hər ədədi (1, 2, 3 … 1000) yoxlamaq mənasızdır.
+
+Sual belədir: hansı dəyərləri seçək ki, **az testlə maksimum defekt** tapaq?
+
+@kart öyrən İki texnika, iki sual
+- **Ekvivalent siniflərə bölmə** (Equivalence Partitioning, EP) soruşur: “hansı qruplar var?”
+- **Sərhəd dəyərlərinin analizi** (Boundary Value Analysis, BVA) soruşur: “qrupların kənarında nə olur?”
+
+Təsadüfi seçimdə bəzi qruplar iki dəfə yoxlanır, bəziləri heç yoxlanmır, sərhədlər isə demək olar ki, heç vaxt seçilmir. Texnika təsadüfi seçimi sistemli seçimlə əvəz edir.
+
+@kart yoxla
+Tester “yaş 18–60” sahəsi üçün 17, 18, 60 və 61-i seçdi. Hansı texnikanı işlədir?
+- [ ] EP
+- [x] BVA
+- [ ] Təsadüfi seçim
+- [ ] Tam test
+@izah
+17, 18, 60, 61 qrupların kənarındadır — bu, BVA-nın sualıdır: “qrupların kənarında nə olur?” EP hər qrupdan bir “adi” dəyər seçərdi, məsələn, 35.
+
+@kart nümunə
+
+@kart növbən cüt
+Test dizayn texnikalarının üç ailəsi var. Hər ailəni misalı ilə cütlə.
+- Black box (spesifikasiyaya əsaslanan) = EP və BVA
+- White box (struktura əsaslanan) = Statement və branch coverage
+- Təcrübəyə əsaslanan = Exploratory testing
+@izah
+EP və BVA tələbə baxır, koda yox — bu black box-dur. Statement və branch coverage kodun daxili quruluşuna baxır: hansı operator və budaqların işlədiyini ölçür — bu white box-dur. Exploratory testing tester-in təcrübəsinə söykənir.
+
+@kart yadda
+
+=== c8s2
+@kart öyrən Eyni cür emal olunan dəyərlər
+Giriş dəyərlərini qruplara — **siniflərə** bölürük. Bir sinfin içindəki bütün dəyərlər sistem tərəfindən eyni cür emal olunur. Ona görə hər sinifdən bir nümayəndə yoxlamaq kifayətdir.
+
+Muzey biletini düşün: uşaq, böyük, təqaüdçü. Kassir 25 yaşlıya da, 40 yaşlıya da eyni bileti satır. Böyüklər qrupundan bir nəfərə bilet satmaq bütün qrupu yoxlamaq deməkdir.
+
+@kart öyrən Valid və invalid siniflər
+- **Valid (etibarlı) sinif** — sistemin qəbul etməli olduğu dəyərlər.
+- **Invalid (etibarsız) sinif** — sistemin aydın xəta mesajı ilə rədd etməli olduğu dəyərlər: aralıqdan kiçik, aralıqdan böyük, yanlış tip, boş dəyər, yanlış format.
+
+Tələb: “Yaş 18–60 (daxil olmaqla) tam ədəd.” Nümayəndələr: 35 qəbul olunur; 10, 75, abc, boş sahə və 25,5 xəta verir.
+
+@kart öyrən Qızıl qayda
+Bir testdə yalnız **bir** invalid dəyər.
+
+Formada həm yaşı 10, həm emaili səhv yazsan və xəta çıxsa, hansının xətaya səbəb olduğunu bilməyəcəksən. Bir xəta digərini gizlədə bilər — buna defect masking deyilir.
+
+@kart yoxla
+Qeydiyyat formasında yaş (18–60) və email var. Hansı test qızıl qaydaya uyğundur?
+- [ ] Yaş 10, email “ali@”
+- [x] Yaş 10, email düzgün
+- [ ] Yaş 75, email boş
+- [ ] Yaş “abc”, email “ali@”
+@izah
+Bir testdə yalnız bir invalid dəyər olur, digər sahələr valid saxlanılır. Yoxsa xəta çıxanda hansı dəyərin səbəb olduğunu bilməzsən (defect masking).
+
+@kart nümunə
+
+@kart növbən cüt
+Tələb: “Yaş 18–60 (daxil olmaqla) tam ədəd.” Hər dəyəri öz sinfi ilə cütlə.
+- 42 = Valid: 18–60
+- 5 = Invalid: 18-dən kiçik
+- 90 = Invalid: 60-dan böyük
+- 30,5 = Invalid: kəsr ədəd
+- “otuz” = Invalid: hərflər
+@izah
+Hər dəyər tam bir sinfi təmsil edir. 30,5 aralığın içindədir, amma tam ədəd deyil — ona görə invalid. Nümayəndə sinfin “adi” ortasından seçilir, sərhədlər isə BVA-nın işidir.
+
+@kart yadda
+
+=== c8s3
+@kart öyrən Baqlar sərhəddə gizlənir
+Tələb: 18 və yuxarı yaş qəbul olunur. Proqramçı belə yazıb:
+
+```javascript
+if (age > 18) {   // SƏHV: >= olmalı idi
+  accept();
+}
+```
+
+35, 50, 60 düz işləyir. Yalnız 18 yaşlı rədd edilir.
+
+Proqramçılar `<` ilə `<=`-ni, `>` ilə `>=`-ni tez-tez qarışdırır. EP-də 35-i seçən tester bu defekti tapmaz, BVA isə tapar.
+
+@kart öyrən Sərhəd dəyəri nədir?
+Sərhəd dəyəri sinfin ən kiçik və ən böyük dəyəridir. “18–60” tələbində siniflər iki yerdə bir-birinə toxunur:
+@xətt 18 60
+Sərhəd dəyərləri 17 və 18, 60 və 61-dir: 17 → xəta, 18 → qəbul, 60 → qəbul, 61 → xəta.
+
+@kart öyrən 2 dəyərli və 3 dəyərli BVA
+Qonşu — sərhəddən bir **addım** o tərəfdəki dəyərdir: tam ədəddə addım 1, pulda 0,01, mətndə 1 simvol.
+
+- **2 dəyərli BVA** — sərhəd dəyəri və qonşu sinifdəki ən yaxın qonşusu: **17, 18** və **60, 61**.
+- **3 dəyərli BVA** — sərhəd dəyəri və onun hər iki qonşusu: **16, 17, 18, 19** və **59, 60, 61, 62**.
+
+Üst-üstə düşənlər bir dəfə sayılır, ona görə siniflərin toxunduğu hər yerdə 4 dəyər qalır.
+@diqqət “3 dəyərli, yəni üç qat çox” fikri yanlışdır.
+
+@kart yoxla
+@sual q8-5
+
+@kart nümunə
+
+@kart növbən seç
+Tələb: “50 AZN və yuxarı sifarişdə çatdırılma pulsuzdur.” Pulda addım 1 qəpikdir. 2 dəyərli BVA üçün hansı iki dəyəri seçərsən?
+- [ ] 49
+- [x] 49,99
+- [x] 50,00
+- [ ] 50,01
+- [ ] 51
+- [ ] 49,90
+@izah
+Sərhəd dəyərləri 49,99 (çatdırılma ödənişli) və 50,00 (pulsuz). Yalnız 49 və 50-ni yoxlasan, 49,50 kimi dəyərləri buraxırsan. 49,90 addımı 0,10 götürəndə alınır, pulda isə addım 0,01-dir. 3 dəyərli BVA üçün 49,98 və 50,01 də əlavə olunur.
+
+@kart yadda
+
+=== c8s4
+@kart öyrən Əvvəl siniflər, sonra sərhədlər
+Praktikada iki texnika birlikdə işlədilir: əvvəlcə EP ilə siniflər, sonra BVA ilə sərhədlər. Yaş 18–60 üçün yekun dəst — 8 dəyər:
+
+| Dəyər | Haradan gəlir | Gözlənilən |
+| --- | --- | --- |
+| 35 | EP: valid sinif | Qəbul |
+| 17, 61 | BVA: sərhəddən kənar | Xəta |
+| 18, 60 | BVA: sərhəd | Qəbul |
+| 25,5 · abc · boş | EP: tip və format | Xəta |
+
+@kart öyrən Niyə 10 və 75 lazım deyil?
+BVA dəyəri 17 “18-dən kiçik”, 61 isə “60-dan böyük” sinfinə aiddir. Deməli, onlar həmin invalid sinifləri də təmsil edir.
+
+Ona görə 10 və 75-i ayrıca yoxlamağa ehtiyac qalmır: 8 test bütün vacib halları əhatə edir.
+
+@kart yoxla
+Tələb: “Masa sifarişində qonaq sayı 1–12 (tam ədəd).” Dəstdə BVA dəyərləri 0, 1, 12, 13 artıq var. Hansı dəyəri ayrıca yoxlamağa ehtiyac yoxdur?
+- [x] 20
+- [ ] 2,5
+- [ ] “üç”
+- [ ] boş
+@izah
+20 “12-dən böyük” sinfinə aiddir, bu sinfi isə 13 artıq təmsil edir. Kəsr (2,5), hərflər (“üç”) və boş sahə isə tip yoxlamalarıdır: BVA onları əhatə etmir, ayrıca test lazımdır.
+
+@kart nümunə
+
+@kart növbən seç
+Tələb: “Bir sifarişdə 1–20 məhsul (tam ədəd).” Yekun dəstin hansı dəyərləri 2 dəyərli BVA-dan gəlir?
+- [x] 0
+- [x] 1
+- [ ] 10
+- [x] 20
+- [x] 21
+- [ ] “iki”
+@izah
+BVA dəyərləri 0, 1, 20 və 21-dir. 10 və “iki” EP-dən gəlir: 10 valid sinfin nümayəndəsidir, “iki” isə tip yoxlamasıdır (hərflər).
+
+@kart yadda
+
+=== c8s5
+@kart öyrən 18 daxildirmi?
+“18 yaşdan yuxarı” ifadəsində 18 daxildirmi? “60-a qədər” — 60 daxildirmi?
+
+Gündəlik dildə bu ifadələr fərqli başa düşülür. Tester **təxmin etmir, soruşur**: “18 yaşlı istifadəçi qeydiyyatdan keçə bilərmi?”
+
+@kart öyrən Sualı necə verməli?
+Formul: **harada** + **nə aydın deyil** + **konkret nümunə** + **təklif**.
+
+“US-14-də ‘18 yaşdan yuxarı’ yazılıb. 18 yaşı tamam olan istifadəçi qeydiyyatdan keçə bilərmi? Təklif: ‘18 və yuxarı’ kimi dəqiqləşdirək.”
+
+Düzgün cavab tələbin sahibindən (PO, analitik) gəlir. Cavabı yazılı saxla və tələbə əlavə etdir.
+
+@kart yoxla
+Tələb: “1000 AZN-dən çox köçürmə SMS ilə təsdiqlənir.” Ən yaxşı sual hansıdır?
+- [x] Düz 1000 AZN köçürəndə SMS gəlməlidirmi?
+- [ ] Tələb aydın deyil, yenidən yazın.
+- [ ] SMS nə vaxt gəlir?
+- [ ] Məncə, 1000 daxildir — elə test edirəm.
+@izah
+Qeyri-müəyyən yer sərhəddir — düz 1000 AZN. Yaxşı sual onu konkret dəyərlə soruşur. “Aydın deyil” deməklə cavab gəlmir, təxmin isə sual deyil.
+
+@kart nümunə
+
+@kart növbən düz
+US-14-də yuxarı sərhəd üçün “60-a qədər” yazılıb. Analitikə sualı formul üzrə qur: harada + nə aydın deyil + konkret nümunə + təklif.
+@cavab US-14-də | “60-a qədər” yazılıb. | 60 yaşlı istifadəçi qeydiyyatdan keçə bilərmi? | Təklif: “60 daxil olmaqla” yazaq.
+@artıq Məncə, 60 daxildir. | Proqramçı bilir.
+@izah
+Yaxşı sual yeri göstərir, nəyin aydın olmadığını deyir, konkret dəyərlə soruşur və həll təklif edir. Təklif qərar deyil: son sözü analitik deyir. Təxmin (“məncə”) isə sualsız qərardır, məsuliyyəti ötürmək (“proqramçı bilir”) də sual deyil.
+
+@kart yadda
+
+=== c8x1
+@kart öyrən EP əhatəsi
+**EP əhatəsi** (coverage) = işə düşən siniflər / bütün siniflər × 100.
+
+Invalid siniflər də sayılır. Siniflər boş olmur və üst-üstə düşmür: hər dəyər tam bir sinfə aiddir. Misal: yaş 18–60 üçün 3 sinif var — 18-dən kiçik, 18–60, 60-dan böyük. Testlər yalnız 35-i yoxlayırsa, əhatə 1 / 3 ≈ 33%-dir.
+
+@kart öyrən Each Choice (hər seçim əhatəsi)
+Bir neçə parametr olanda hər parametrin hər sinfi ən azı bir dəfə işə düşməlidir. Kombinasiyalar nəzərə alınmır.
+
+Çatdırılma: kuryer, poçt, özü götürür. Ödəniş: kart, nağd. Each Choice üçün **3 test** kifayətdir: kuryer + kart, poçt + nağd, özü götürür + kart. Bütün kombinasiyalar 3 × 2 = 6 olardı.
+
+Minimum test sayı ən çox sinfi olan parametrin sinif sayına bərabərdir.
+
+@kart öyrən BVA elementlərini saymaq
+BVA yalnız sıralı siniflər üçündür: yaş, qiymət, uzunluq, tarix. Tələb: “Şifrə 8–12 simvol.” Uzunluq 0-dan kiçik ola bilməz, ona görə siniflər: 0–7, 8–12, 13 və yuxarı (yuxarı həddi yoxdur). Burada bütün siniflərin sərhədləri sayılır, təkcə valid sinfinki yox.
+
+- **2 dəyərli BVA:** 0, 7, 8, 12, 13 — 5 element.
+- **3 dəyərli BVA:** 0, 1, 6, 7, 8, 9, 11, 12, 13, 14 — 10 element (−1 mümkün deyil).
+
+Testlər 8, 12 və 13-ü yoxlayırsa, əhatə 3 / 5 = 60% (2 dəyərli) və 3 / 10 = 30% (3 dəyərli).
+
+@kart yoxla
+@sual q8-12
+
+@kart nümunə
+
+@kart növbən cüt
+Formada üç parametr var: rəng (6 sinif), ölçü (3), material (2). Masada qonaq sayı 1–12 qəbul olunur, say 0-dan kiçik ola bilməz. Hər hesablamanı nəticəsi ilə cütlə.
+- Each Choice = 6 test
+- Bütün kombinasiyalar = 36 test
+- 2 dəyərli BVA, qonaq sayı = 4 element
+- 3 dəyərli BVA, qonaq sayı = 7 element
+@izah
+Each Choice-da ən çox sinfi olan parametr həll edir: 6 test. Bütün kombinasiyalarda sinif sayları vurulur: 6 × 3 × 2 = 36. Qonaq sayında siniflər 0, 1–12 və 13-dən yuxarıdır: 2 dəyərli BVA — 0, 1, 12, 13 (4 element), 3 dəyərli — 0, 1, 2, 11, 12, 13, 14 (7 element, təkrarlar bir dəfə sayılır).
+
+@kart yadda
+
+=== c8s7 Həll olunmuş nümunələr
+@kart öyrən Kinoteatr: qiymət yaşa görə
+Bilet qiyməti yaşa görədir: 0–6 yaş pulsuz, 7–17 yaş 3 AZN, 18–64 yaş 6 AZN, 65 yaş və yuxarı 4 AZN. Yaş 0–120 arası tam ədəd ola bilər.
+
+Bu tapşırığı əvvəl EP, sonra BVA ilə həll edəcəyik. Həlli açmazdan əvvəl özün fikirləş.
+
+@kart yoxla
+Bu tələbdə neçə valid sinif var?
+- [ ] 2
+- [ ] 3
+- [x] 4
+- [ ] 5
+@izah
+Dörd fərqli nəticə var: 0, 3, 6 və 4 AZN. Deməli, dörd valid sinif: 0–6, 7–17, 18–64, 65–120.
+
+@kart nümunə c8s7
+
+@kart növbən seç
+Hansı dəyərlər 2 dəyərli BVA dəstinə düşür?
+- [x] -1
+- [x] 0
+- [ ] 3
+- [x] 6
+- [x] 7
+- [ ] 12
+- [x] 64
+- [x] 65
+@izah
+Sərhədlər 0, 6/7, 17/18, 64/65 və 120-dir; -1 minimumdan kənardır. 3 və 12 isə EP nümayəndələridir — sinfin ortasından.
+
+@kart nümunə c8s8
+
+@kart yadda
+- Fərqli nəticə — ayrıca sinif: 4 qiymət, 4 valid sinif.
+- BVA-nın kənar dəyərləri (-1, 121) invalid sinifləri də əhatə edir.
+- Tip yoxlamalarını (kəsr, hərflər, boş) ayrıca əlavə et.

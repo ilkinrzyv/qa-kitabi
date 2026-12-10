@@ -232,7 +232,7 @@ Kanban-da test darboğazı gizlənmir. Əgər “Testing” sütunu daim doludur
 @nümunə
 **Tapşırıq.** Kanban lövhəsində “Testing” sütununun WIP limiti 3-dür və 3 iş artıq oradadır. Proqramçı 4-cü işi bitirib və onu testə keçirmək istəyir. Komanda nə etməlidir?
 @addımlar
-1. **Limiti poz:** 4-cü işi “Testing”-ə keçirmək olmaz — limit doludur.
+1. **Limiti pozma:** 4-cü işi “Testing”-ə keçirmək olmaz — limit doludur.
 2. **Kömək et:** proqramçı test datası hazırlamağa, retest-ə və ya avtomatik testə kömək edir ki, “Testing”-dəki işlər tez bitsin.
 3. **Səbəbi araşdır:** limit tez-tez dolursa, işlər çox böyükdür və ya test avtomatlaşdırması zəifdir.
 4. **Nəticə:** WIP limiti problemi gizlətmir, onu komandanın ortaq problemi edir.
