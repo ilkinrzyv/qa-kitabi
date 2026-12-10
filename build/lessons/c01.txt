@@ -54,7 +54,7 @@ Bu üç söz tez-tez bir-birinin yerinə işlədilir, amma mənaları fərqlidir
 @kart yoxla
 @sual q1-12
 
-@kart öyrən Necə əlaqəlidir?
+@kart öyrən Üçü necə əlaqəlidir?
 Testing QC-nin əsas formasıdır. QA və QC isə iki ayrı yanaşmadır: QC məhsula baxır və tapılanı düzəltdirir, QA prosesə baxır və səhvin qarşısını almağa çalışır.
 
 Test nəticələri ikisinə də lazımdır: QC-də defektləri düzəltmək, QA-da proseslərin nə qədər yaxşı işlədiyini görmək üçün. QA yalnız tester-in işi deyil: layihədəki hər kəs ona cavabdehdir.
@@ -62,12 +62,12 @@ Test nəticələri ikisinə də lazımdır: QC-də defektləri düzəltmək, QA-
 @kart nümunə
 
 @kart növbən cüt
-Hər fəaliyyəti öz anlayışı ilə cütlə.
-- Koddan əvvəl tələblərə baxış qaydası = QA
-- Reliz öncəsi məhsulun yoxlanması = QC
-- Login-ə yanlış şifrə yazıb baxmaq = Testing
+Dondurma fabrikini düşün. Hər işi öz anlayışı ilə cütlə.
+- Avadanlığın təmizlənmə qaydası = QA
+- Hazır partiyanın standartla yoxlanması = QC
+- Bir qutunu tərəziyə qoyub baxmaq = Testing
 @izah
-Tələblərə kod yazılmazdan əvvəl baxmaq qaydası prosesdir və problemin qarşısını alır — QA. Reliz öncəsi yoxlama hazır məhsula baxır — QC. Yanlış şifrə yazıb nəticəyə baxmaq konkret yoxlama hərəkətidir — testing.
+Təmizlənmə qaydası prosesdir və problemin qarşısını alır — QA. Hazır partiyanın yoxlanması məhsula baxır — QC. Bir qutunu çəkmək isə konkret yoxlama hərəkətidir — testing.
 
 @kart yadda
 
@@ -173,7 +173,7 @@ Faktlar hamı üçün eynidir: hansı ssenaridə, nə gözlənilirdi, nə alınd
 Ardıcıllıq belədir: tester nasazlığı tapır və bug report yazır → proqramçı debugging edir və düzəldir → tester düzəlişi yoxlayır (retest) və regression aparır.
 
 @kart öyrən Kök səbəb
-**Kök səbəb** (root cause) — səhvin (error) baş verməsinin əsas səbəbidir. Endirim misalında defekt kodda “0.1 yerinə 0.01” yazılmasıdır. Kök səbəb isə dərində ola bilər: tələbdə faizin necə yazılacağı göstərilməyib, kod review aparılmayıb.
+**Kök səbəb** (root cause) — səhvin (error) baş verməsinin əsas səbəbidir. 1.3-dəki endirim misalında (10% yerinə 1%) defekt kodda “0.1 yerinə 0.01” yazılmasıdır. Kök səbəb isə dərində ola bilər: tələbdə faizin necə yazılacağı göstərilməyib, kod review aparılmayıb.
 
 Kök səbəbi aradan qaldıranda eyni tip defektlər bir daha yaranmır: tələb şablonu dəyişir, review məcburi olur. Bu, artıq QA işidir.
 
@@ -207,29 +207,29 @@ Tester komandanın bərabərhüquqlu üzvüdür: Product Owner ilə qəbul meyar
 
 Müstəqilliyin dörd səviyyəsi var: yoxdur, aşağı, orta və yüksək. Test edən müəllifdən nə qədər uzaqdırsa, müstəqillik o qədər yüksəkdir.
 
-@kart yoxla
-@sual q1-11
-
 @kart öyrən Üstünlüklər və risklər
 - **Üstünlükləri:** fərqli baxış başqa növ nasazlıqları tapır; tester müəllifin və maraqlı tərəflərin fərziyyələrini yoxlayır.
 - **Riskləri:** tester komandadan təcrid olunur, ünsiyyət zəifləyir; proqramçılar keyfiyyəti “tester-in işi” sanır; tester gecikmələrin günahkarı və ya darboğaz kimi görünür.
 
-Praktikada hər ikisi birlikdə olur: hər test səviyyəsində fərqli müstəqillik doğru seçimdir.
+Praktikada müxtəlif müstəqillik səviyyələri birlikdə işlədilir: hər test səviyyəsində fərqli müstəqillik doğru seçimdir.
 
 @kart növbən cüt
 Kim test edir? Hər halı müstəqillik səviyyəsi ilə cütlə.
 - Proqramçı öz kodunu yoxlayır = Yoxdur
-- Eyni komandadan həmkar yoxlayır = Aşağı
-- Komandadakı tester yoxlayır = Orta
+- Həmkar proqramçı yoxlayır = Aşağı
+- Komandanın tester-i yoxlayır = Orta
 - Xarici test şirkəti yoxlayır = Yüksək
 @izah
-Müəllifin özü yoxlayanda müstəqillik yoxdur. Eyni komandadan həmkar — aşağı, komandadakı tester — orta, ayrıca test komandası və ya xarici şirkət — yüksək müstəqillikdir. Test edən müəllifdən nə qədər uzaqdırsa, baxış o qədər fərqlidir.
+Müəllifin özü yoxlayanda müstəqillik yoxdur. Eyni komandadan həmkar proqramçı — aşağı, komandadakı tester — orta, ayrıca test komandası və ya xarici şirkət — yüksək müstəqillikdir. Test edən müəllifdən nə qədər uzaqdırsa, baxış o qədər fərqlidir.
+
+@kart yoxla
+@sual q1-11
 
 @kart nümunə
 
 @kart yadda
 
-=== c1s7 Həll olunmuş nümunə
+=== c1s7 Həll olunmuş nümunələr
 @kart öyrən Bank: gündəlik limit
 Bank tətbiqində analitik tələb sənədində pul köçürməsinin gündəlik limitini 5000 AZN əvəzinə 500 AZN yazıb. Proqramçı sənədə uyğun kod yazıb. Müştəri 1000 AZN köçürmək istəyəndə “Limit aşılıb” xətası alır.
 

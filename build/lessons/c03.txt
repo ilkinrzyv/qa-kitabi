@@ -101,13 +101,13 @@ Sol qol yuxarıdan aşağı inkişaf mərhələləridir, dibdə kod yazılır, s
 Tələblər yazılan kimi tester qəbul testlərini hazırlamağa başlayır. Arxitektura hazır olanda inteqrasiya testləri planlaşdırılır. Sonda testlər yalnız icra olunur.
 
 @kart növbən cüt
-V-modelin cütlərini tap: hər inkişaf mərhələsini qarşısındakı test səviyyəsi ilə birləşdir.
-- Biznes tələbləri = Qəbul testi
-- Sistem tələbləri = Sistem testi
-- Arxitektura = İnteqrasiya testi
-- Modul dizaynı = Unit test
+Sol qolda bu iş bitdi. Onun qarşısında hansı test səviyyəsi dayanır?
+- Müştərinin biznes ehtiyacı yazıldı = Qəbul testi
+- Bütöv məhsulun işi təsvir olundu = Sistem testi
+- Modulların əlaqəsi çəkildi = İnteqrasiya testi
+- Bir modulun içi layihələndi = Unit test
 @izah
-Qəbul testi biznes ehtiyacının ödənib-ödənmədiyini, sistem testi bütöv sistemin tələblərə uyğunluğunu, inteqrasiya testi modulların bir-biri ilə əlaqəsini, unit test isə hər modulun ayrıca işini yoxlayır. Hər test səviyyəsi öz cütünün “güzgüsü”dür.
+Biznes tələblərinin qarşısında qəbul testi, sistem tələblərinin qarşısında sistem testi, arxitekturanın qarşısında inteqrasiya testi, modul dizaynının qarşısında isə unit test dayanır. Hər test səviyyəsi öz cütünün “güzgüsü”dür.
 
 @kart nümunə
 
@@ -119,9 +119,6 @@ Qəbul testi biznes ehtiyacının ödənib-ödənmədiyini, sistem testi bütöv
 
 2001-ci ildə yazılmış Agile Manifestinin 4 dəyəri var. Hər dəyər iki şeyi müqayisə edir və birincini daha vacib sayır. İkinci tərəf lazımsız deyil: proses də, sənəd də, plan da lazımdır.
 
-@kart yoxla
-@sual q3-5
-
 @kart öyrən Manifestin 4 dəyəri
 1. İnsanlar və onların ünsiyyəti proses və alətlərdən önəmlidir.
 2. İşləyən məhsul ətraflı sənədlərdən önəmlidir.
@@ -129,6 +126,9 @@ Qəbul testi biznes ehtiyacının ödənib-ödənmədiyini, sistem testi bütöv
 4. Dəyişikliyə reaksiya plana kor-koranə əməl etməkdən önəmlidir.
 
 @kart nümunə
+
+@kart yoxla
+@sual q3-5
 
 @kart növbən variant
 Bir həmkar deyir: “Agile — plansız və sənədsiz işləməkdir.” Doğru cavab hansıdır?
@@ -201,7 +201,7 @@ Limit doludursa, komanda əvvəl mövcud işləri bitirməyə kömək edir. Darb
 @kart nümunə
 
 @kart növbən variant
-Proqramçı deyir: “WIP limiti işimizi yavaşladır.” Nəticədə nə olur?
+Proqramçı deyir: “WIP limiti işimizi yavaşladır.” Limitə əməl olunsa, nəticədə nə olur?
 - [ ] İş həmişəlik yavaşlayır
 - [x] Yarımçıq işlər yığılmır, iş tez “Done”-a çatır
 - [ ] Tester-in üstünə daha çox iş yığılır
@@ -213,12 +213,9 @@ Qısa müddətdə limit işi yavaşladır kimi görünə bilər. Amma o, yarım�
 
 === c3s8
 @kart öyrən Üç model yan-yana
-|  | Waterfall | V-model | Agile / Scrum |
-| --- | --- | --- | --- |
-| Tester qoşulur | Kod hazır olanda | Tələblərdən | Əvvəldən, hər sprintdə |
-| Dəyişiklik | Çox baha | Baha | Ucuz |
-| Sənəd | Çox | Çox | Lazım olduğu qədər |
-| Müştəri görür | Sonda | Sonda | Hər sprintdən sonra |
+- **Waterfall:** tester kod hazır olandan sonra qoşulur. Dəyişiklik çox baha başa gəlir, sənəd çoxdur, müştəri nəticəni sonda görür.
+- **V-model:** tester tələblər mərhələsindən qoşulur. Dəyişiklik baha başa gəlir, sənəd çoxdur, müştəri nəticəni sonda görür.
+- **Agile / Scrum:** tester əvvəldən, hər sprintdə işləyir. Dəyişiklik ucuz başa gəlir, sənəd lazım olduğu qədərdir, müştəri nəticəni hər sprintdən sonra görür.
 
 @kart öyrən Ardıcıl, iterativ, inkremental
 - **Ardıcıl** (sequential) modeldə mərhələlər bir dəfə, bir-birinin ardınca keçilir. Əvvəldə yalnız statik test mümkündür, dinamik test sonda olur.
@@ -227,18 +224,25 @@ Qısa müddətdə limit işi yavaşladır kimi görünə bilər. Amma o, yarım�
 
 Scrum son ikisini birləşdirir: hər dövrdə həm statik, həm dinamik test aparılır, regression tez-tez təkrarlanır.
 
-@kart yoxla
-@sual q3-16
+@kart öyrən Hansı model olsa da
+İstənilən modeldə yaxşı test təcrübəsi (good testing practices):
+- hər inkişaf fəaliyyətinin uyğun test fəaliyyəti var: tələbin review-u, kodun unit testi;
+- hər test səviyyəsinin öz məqsədi var, ona görə test həm tam olur, həm də təkrara düşmür;
+- hər səviyyənin test analizi və dizaynı uyğun inkişaf mərhələsində başlayır (Prinsip 3);
+- tester sənədlərin review-una qaralama hazır olan kimi qoşulur.
 
 @kart nümunə
 
+@kart yoxla
+@sual q3-16
+
 @kart növbən cüt
-Hər modeli təsviri ilə cütlə.
-- Ardıcıl = Mərhələlər bir dəfə, ardınca keçilir
-- İterativ = Məhsul təkrarlanan dövrlərlə yaxşılaşır
-- İnkremental = Hər dövrdə yeni hissə əlavə olunur
+Hər modeli misalı ilə cütlə.
+- Ardıcıl = Dizayn bitmədən kod başlamır
+- İterativ = Eyni axtarış hər dövrdə yaxşılaşır
+- İnkremental = İndi səbət, növbəti dövrdə ödəniş
 @izah
-Ardıcıl modeldə hər mərhələ bir dəfə keçilir. İterativ model eyni məhsulu dövr-dövr yaxşılaşdırır, inkremental isə ona yeni hissələr əlavə edir. Scrum ikisini birləşdirir.
+Dizayn bitmədən kod başlamırsa, mərhələlər bir-birinin ardınca keçilir — ardıcıl model. Eyni axtarışın hər dövrdə yaxşılaşması iterativdir. Hər dövrdə yeni hissənin (səbət, sonra ödəniş) əlavə olunması isə inkrementaldır. Scrum son ikisini birləşdirir.
 
 @kart yadda
 
@@ -297,13 +301,13 @@ Given ilkin vəziyyəti, When hərəkəti, Then gözlənilən nəticəni deyir. 
 
 Shift-left əvvəlcə əlavə iş tələb edir, amma sonradan defektlərin qiymətini azaldır.
 
-@kart yoxla
-@sual q3-12
-
 @kart öyrən Retrospektiv
 Hər sprintin və ya layihənin sonunda komanda üç suala cavab verir: nə yaxşı getdi, nə pis getdi, nəyi necə yaxşılaşdıracağıq?
 
 Tester buraya test prosesinə dair faktlar gətirir: “Bu sprintdə canlıda 3 baq tapıldı, üçü də yeni ödəniş üsulunda idi — növbəti sprintdə onun üçün API testləri yazaq.”
+
+@kart yoxla
+@sual q3-12
 
 @kart nümunə
 
@@ -392,7 +396,7 @@ DoR başlanğıcdır: qəbul meyarları, dizayn və test datası işə başlamaz
 
 @kart yadda
 
-=== c3s10 Həll olunmuş nümunə
+=== c3s10 Həll olunmuş nümunələr
 @kart öyrən Tibbi cihaz proqramı
 Dövlət üçün tibbi cihaz proqramı hazırlanır. Tələblər qanunla müəyyənləşib və dəyişmir, hər mərhələ sənədləşdirilməli və yoxlanmalıdır.
 
@@ -402,7 +406,7 @@ Hansı model uyğundur və niyə? Həlli açmazdan əvvəl özün fikirləş.
 @sual q3-9
 
 @kart növbən seç
-Hansı faktlar bu seçimi əsaslandırır?
+V-model seçimini hansı faktlar əsaslandırır? Hamısını seç.
 - [x] Tələblər qanunla sabitdir
 - [x] Hər mərhələ sənədləşdirilməlidir
 - [ ] Bazara tez çıxmaq lazımdır

@@ -19,7 +19,7 @@ Peşəkar hesabat cümləsini qur: əvvəl fakt, sonra açıq defektlər, sonda 
 @cavab 120 testdən 118-i keçdi; | açıq Blocker və Critical defekt yoxdur; | yük testi aparılmayıb — risk qalır.
 @artıq baq qalmayıb. | məhsul tam işləkdir;
 @izah
-Yaxşı hesabat rəqəmlə başlayır, açıq defektləri ciddiliyi ilə deyir və yoxlanmayan sahəni risk kimi göstərir. “Baq qalmayıb” və “tam işləkdir” isə testin sübut edə bilmədiyi şeyi iddia edir (Prinsip 1).
+Yaxşı hesabat rəqəmlə başlayır, açıq defektləri ciddiliyi ilə deyir və yoxlanmayan sahəni risk kimi göstərir. “Baq qalmayıb” və “tam işləkdir” isə testin sübut edə bilmədiyi şeyi iddia edir (Prinsip 1). Blocker və Critical ən ciddi defektlərdir (Fəsil 12).
 
 @kart yadda
 
@@ -46,12 +46,13 @@ Test dizayn texnikaları (Fəsil 8–9) da kömək edir: az testlə çox defekt 
 @kart nümunə
 
 @kart növbən cüt
-Onlayn mağazada üç sahə var. Risk = ehtimal × təsir. Hər sahəni test prioriteti ilə cütlə.
-- Ödəniş: ehtimal yüksək, təsir yüksək = Prioritet 1 — ilk və dərin
-- Axtarış: ehtimal orta, təsir orta = Prioritet 2
-- “Haqqımızda” səhifəsi: hər ikisi aşağı = Prioritet 3
+Risk = ehtimal × təsir. Hər sahəni öz qiyməti ilə cütlə.
+- Yeni, mürəkkəb ödəniş modulu = Ehtimal yüksək, təsir yüksək
+- Yeni bayram animasiyası = Ehtimal yüksək, təsir aşağı
+- İllərdir dəyişməyən sadə login = Ehtimal aşağı, təsir yüksək
+- Köhnə “Haqqımızda” mətni = Hər ikisi aşağı
 @izah
-Yüksək ehtimallı və yüksək təsirli sahə birinci və dərin test olunur. Ödənişdəki səhv pula toxunur, “Haqqımızda” səhifəsindəki səhv isə az zərər verir.
+Yeni və mürəkkəb kodda ehtimal yüksəkdir. Pula, təhlükəsizliyə və çox istifadəçiyə toxunan yerdə isə təsir yüksəkdir. Ödənişdə ikisi də yüksəkdir, ona görə o, birinci və dərin test olunur. Animasiya yenidir, amma pozulsa, zərəri azdır. Login köhnədir, amma pozulsa, heç kim daxil ola bilməz.
 
 @kart yadda
 
@@ -73,18 +74,19 @@ Tələb mərhələsində bu, sadəcə bir sualdır. Kod yazılandan sonra tapıl
 @kart öyrən Sənəd oxumaq da testdir
 Tələbləri və dizayn maketlərini oxu, sual ver. Bu da testdir — **statik test** (Fəsil 7).
 
-Erkən testin formaları: tələblərin review-u, maketlərə baxış (boş vəziyyət, xəta mesajı, uzun mətn necə görünür?), qəbul meyarlarını (acceptance criteria) proqramçı, tester və PO ilə birlikdə yazmaq.
+Erkən testin formaları: tələblərin review-u, maketlərə baxış (boş vəziyyət, xəta mesajı, uzun mətn necə görünür?), qəbul meyarlarını (acceptance criteria) proqramçı və Product Owner ilə birlikdə yazmaq.
 
 @kart nümunə
 
-@kart növbən variant
-“Erkən test” fikrinin əsas mənası hansıdır?
-- [ ] Yalnız kodu erkən test etmək
-- [x] Defekti yarandığı ən erkən nöqtədə tutmaq
-- [ ] Testi layihənin sonunda bir dəfə etmək
-- [ ] Testi yalnız proqramçıya tapşırmaq
+@kart növbən seç
+Kod hələ yazılmayıb. Tester indi hansı işləri görə bilər?
+- [x] Tələbdəki qeyri-müəyyən sözü soruşmaq
+- [ ] Düzəldilmiş baqı yenidən yoxlamaq
+- [x] Maketdə xəta mesajına baxmaq
+- [ ] Səhifənin açılma sürətini ölçmək
+- [x] Qəbul meyarlarını birlikdə yazmaq
 @izah
-Əsas fikir təkcə kodu erkən test etmək deyil: defekti yarandığı ən erkən nöqtədə — çox vaxt sənəddə — tutmaqdır. Kod hələ yoxdursa da, tələbə verilən sual testdir.
+Tələb, maket və qəbul meyarları koddan əvvəl yaranır, ona görə onlarla indi işləmək olar: defekt yarandığı ən erkən nöqtədə — çox vaxt sənəddə — tutulur. Düzəlişi və sürəti yoxlamaq üçün isə işləyən proqram lazımdır.
 
 @kart yadda
 
@@ -105,7 +107,7 @@ Onlayn mağazada defektlərin çoxu ödəniş və endirim modullarındadır, ç�
 
 @kart öyrən Testi harada dərinləşdirmək
 Defekt çox tapılan yerə daha çox test ayır. Bu yerləri defekt statistikası (məsələn, Jira hesabatları) göstərir.
-@diqqət Bir modulda az baq tapılması onun yaxşı olduğunu yox, az test olunduğunu da göstərə bilər.
+@diqqət Bir modulda az baq tapılması hələ onun yaxşı olduğunu göstərmir: modul az test olunmuş da ola bilər.
 
 @kart nümunə
 
@@ -113,7 +115,7 @@ Defekt çox tapılan yerə daha çox test ayır. Bu yerləri defekt statistikas�
 Yeni relizdə hansı modulları daha dərin test edərdin? Riskli olanları seç.
 - [x] Endirim və vergi hesablaması
 - [ ] 2 ildir dəyişməyən “Əlaqə” səhifəsi
-- [x] Hər sprint dəyişən səbət
+- [x] Hər həftə dəyişən səbət
 - [x] SMS servisi ilə əlaqə
 - [ ] Sadə statik mətn bloku
 - [x] Köhnə, sənədsiz ödəniş kodu
@@ -140,12 +142,12 @@ Regression testlərinin təkrarı isə faydalıdır: köhnə funksiyaların sın
 
 @kart növbən cüt
 Test dəstini təzələmək üçün dörd dəyişiklik. Hər birini növü ilə cütlə.
-- Uzun, Azərbaycan hərfli email = Yeni data
+- Uzun, Azərbaycan hərfli ad = Yeni data
 - Müştəri şikayətindən götürülən yol = Yeni ssenari
-- EP ilə yazılmış dəstə BVA əlavə etmək = Yeni texnika
-- Charter ilə sərbəst kəşf = Exploratory sessiya
+- Testləri başqa üsulla seçmək (BVA) = Yeni texnika
+- Hazır addımsız, sərbəst kəşf = Exploratory sessiya
 @izah
-Yeni data eyni ssenarini fərqli dəyərlərlə yoxlayır. Yeni ssenari real baqlardan və şikayətlərdən gəlir. Texnikanı dəyişmək (EP-yə BVA əlavə etmək, Fəsil 8) başqa növ defektləri tutur. Exploratory sessiya məqsədlə (charter) və yeni gözlə kəşfdir.
+Yeni data eyni ssenarini fərqli dəyərlərlə yoxlayır. Yeni ssenari real baqlardan və şikayətlərdən gəlir. Yeni texnika testləri başqa üsulla seçir (məsələn, sərhəd dəyərləri, Fəsil 8) və başqa növ defektləri tutur. Exploratory sessiya isə məqsədlə (charter) və yeni gözlə kəşfdir.
 
 @kart yadda
 
@@ -189,7 +191,7 @@ Bankda login təhlükəsizlik deməkdir: iki faktorlu doğrulama, yanlış cəhd
 @kart yadda
 
 === c2s7
-@kart öyrən Defektsiz hələ uğurlu deyil
+@kart öyrən “Defektsiz” hələ “uğurlu” demək deyil
 **Prinsip 7** (Absence-of-defects fallacy) — defektsizlik yanılması. Defektsiz proqram hələ uğurlu proqram deyil. Məhsul istifadəçinin ehtiyacını ödəmirsə, defektlərin olmaması onu xilas etmir.
 
 Misal: mükəmməl işləyən, amma heç kimin ehtiyac duymadığı funksiya.
@@ -206,7 +208,7 @@ Komanda yalnız tələbə baxanda tələbin özünün səhv ola biləcəyini unu
 
 @kart növbən cüt
 Fəslin prinsiplərini təkrarla. Hər fikri öz prinsipi ilə cütlə.
-- Testlər keçdi, amma bu, baqın yoxluğu deyil = Prinsip 1
+- Testlər keçsə də, baq qala bilər = Prinsip 1
 - Bütün variantları yoxlamaq olmur = Prinsip 2
 - Eyni testlər artıq yeni baq tapmır = Prinsip 5
 - Səhvsiz işləyir, amma heç kim işlətmir = Prinsip 7
@@ -215,7 +217,7 @@ Prinsip 1 testin limitidir: keçən test defektin yoxluğunu sübut etmir. Prins
 
 @kart yadda
 
-=== c2s9 Həll olunmuş nümunə
+=== c2s9 Həll olunmuş nümunələr
 @kart öyrən Menecer testləri azaltmaq istəyir
 Komanda 2 ildir eyni 200 regression testini icra edir. Son 6 ayda testlər heç bir defekt tapmayıb. Menecer deyir: “Deməli məhsulumuz səhvsizdir, testləri azaldaq.”
 
@@ -236,7 +238,7 @@ Menecerin fikrində hansı prinsiplər pozulur?
 @kart yoxla
 Menecer davam edir: “Onda regression testlərini tamam dayandıraq.” Doğru cavab hansıdır?
 - [ ] Bəli: testlər köhnəlib, faydası yoxdur
-- [x] Xeyr: regression sınmadığını təsdiqləyir
+- [x] Xeyr: regression köhnə funksiyaları qoruyur
 - [ ] Bəli: Prinsip 1-ə görə test heç nə sübut etmir
 - [ ] Xeyr: regression həmişə yeni defekt tapır
 @izah

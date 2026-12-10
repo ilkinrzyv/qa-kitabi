@@ -4,18 +4,18 @@
 
 SDLC bütün məhsulun yoludur, STLC isə onun içində test işinin yolu.
 
-@kart yoxla
-@sual q4-1
-
 @kart öyrən Altı mərhələ
 1. **Tələblərin analizi** (Requirement Analysis) — nəyi test edəcəyik? Tələblər oxunur, suallar verilir.
-2. **Test planlaşdırması** (Test Planning) — necə, kim, nə vaxt və nə ilə test edəcəyik? Adətən QA lead hazırlayır.
+2. **Test planlaşdırması** (Test Planning) — necə, kim, nə vaxt və nə ilə test edəcəyik? Nəticə test planıdır, onu adətən QA lead hazırlayır.
 3. **Test dizaynı** (Test Case Development) — test case, checklist və test data hazırlanır.
 4. **Test mühitinin hazırlanması** (Test Environment Setup) — server, build, brauzerlər, cihazlar, test hesabları.
 5. **Testin icrası** (Test Execution) — test case-lər icra olunur, defektlər yazılır, düzəlişlər yoxlanılır.
 6. **Testin bağlanması** (Test Closure) — yekun hesabat, metriklər və alınan dərslər.
 
 @kart nümunə
+
+@kart yoxla
+@sual q4-1
 
 @kart növbən seç
 Test planlaşdırmasında nə müəyyənləşir? Hamısını seç.
@@ -36,6 +36,8 @@ Plan “necə, kim, nə vaxt və nə ilə?” suallarına cavab verir: scope, ya
 
 Təyyarə uçuşunu düşün. Giriş: yanacaq doldurulub, sərnişinlər oturub, qapılar bağlanıb. Çıxış: təyyarə dayanıb, mühərriklər söndürülüb.
 
+Test icrasının giriş meyarları adətən üç şeyə baxır: resurslar (adam, alət, mühit, test data, vaxt), testware (məsələn, test case-lər) və məhsulun ilkin keyfiyyəti (məsələn, smoke test keçib).
+
 @kart öyrən Ölçülə bilən meyar
 Test icrası üçün çıxış meyarı misalı:
 - planlaşdırılmış test case-lərin 100%-i icra olunub;
@@ -44,15 +46,15 @@ Test icrası üçün çıxış meyarı misalı:
 - açıq Major defektlər üçün Product Owner-in razılığı var.
 @diqqət “Bütün baqlar düzəldilib” real çıxış meyarı deyil — Prinsip 1 və 2-ni xatırla. Meyarlar ölçülə bilən olmalıdır.
 
-@kart yoxla
-@sual q4-15
-
 @kart öyrən Qərarı kim verir?
 Vaxtın və ya büdcənin bitməsi də çıxış səbəbi ola bilər, amma yalnız maraqlı tərəflər riski görüb qəbul edəndə. Tester faktı və riski göstərir, qərarı məsul şəxs verir.
 
 Agile-da çıxış meyarına çox vaxt **Definition of Done**, story-nin giriş meyarına isə **Definition of Ready** deyilir.
 
 @kart nümunə
+
+@kart yoxla
+@sual q4-15
 
 @kart növbən seç
 Çıxış meyarları: 100% icra, ən azı 95% keçid, açıq Blocker/Critical yoxdur. Fakt: 120 test case-dən 120-si icra olunub, 113-ü keçib, 1 açıq Major defekt var. Hansı meyarlar ödənib?
@@ -86,9 +88,9 @@ Hər nəticəni statusu ilə cütlə.
 - Düzgün şifrə ilə giriş olur = Passed
 - Düzgün şifrə ilə xəta çıxır = Failed
 - Test hesabı yoxdur, test başlamır = Blocked
-- Funksiya bu relizdən çıxarılıb = Skipped / Not run
+- Test sabaha planlaşdırılıb = Skipped / Not run
 @izah
-Gözlənilən nəticə alınıbsa — Passed. Yoxlanan funksiya fərqli işləyirsə — Failed, bug report yazılır. Testə başqa problem mane olursa — Blocked. Qəsdən buraxılan test — Skipped / Not run.
+Gözlənilən nəticə alınıbsa — Passed. Yoxlanan funksiya fərqli işləyirsə — Failed, bug report yazılır. Testə başqa problem mane olursa — Blocked. Qəsdən buraxılan və ya növbəsi çatmayan test — Skipped / Not run.
 
 @kart yadda
 
@@ -105,7 +107,7 @@ Yekun hesabatda ən çox bu sadə metriklər işlənir:
 @kart öyrən Defekt sıxlığı və DDP
 **Defekt sıxlığı** (defect density) ölçüyə düşən defektdir: 8 defekt / 4000 sətir kod, yəni hər 1000 sətrə 2 defekt.
 
-**Defekt aşkarlama faizi** (defect detection percentage, DDP) testin tapdığının bütün defektlərə nisbətidir: testdə 90, canlıda 10 defekt tapılıbsa, DDP = 90 / 100 = 90%.
+**Defekt aşkarlama faizi** (defect detection percentage, DDP) testin tapdığının bütün defektlərə nisbətidir: testdə 90, canlıda 10 defekt tapılıbsa, DDP = 90 / 100 = 90%. Testdən “qaçıb” canlıda tapılan defektlərin payına isə **defect leakage** deyilir: eyni misalda 10 / 100 = 10%.
 
 @kart nümunə
 
@@ -116,7 +118,7 @@ Testdə 57, relizdən sonra canlıda 3 defekt tapılıb. DDP neçədir?
 - [x] 95%
 - [ ] 57%
 @izah
-DDP = testdə tapılan / bütün defektlər = 57 / (57 + 3) = 57 / 60 = 95%. 5% canlıya keçən defektlərin payıdır (3 / 60), ≈ 5,3% isə yanlış nisbətdir (3 / 57).
+DDP = testdə tapılan / bütün defektlər = 57 / (57 + 3) = 57 / 60 = 95%. 5% defect leakage-dir (3 / 60), ≈ 5,3% isə yanlış nisbətdir (3 / 57).
 
 @kart yadda
 
@@ -174,7 +176,7 @@ Hesabatı oxucuya uyğunlaşdır: komandaya detallar, rəhbərliyə qısa xülas
 
 @kart növbən düz
 Rəhbərlik üçün qısa gedişat hesabatı qur: rəqəm → risk → təklif.
-@cavab 90 / 120 test icra olunub, 82-si keçib. | Risk: ödəniş mühiti 2 gündür işləmir. | Təklif: ödənişi mock xidmətlə test edək.
+@cavab 90 / 120 test icra olunub, 82-si keçib. | Ödəniş mühiti 2 gündür işləmir. | Ödənişi saxta (mock) xidmətlə test edək.
 @artıq Hər şey qaydasındadır. | Testlər yaxşı gedir.
 @izah
 Yaxşı gedişat hesabatı qısadır və faktlara əsaslanır: rəqəm, risk və təklif. Rəhbərliyin qərar verməsi üçün lazım olan budur. “Qaydasındadır” və “yaxşı gedir” isə heç bir fakt vermir.
@@ -197,10 +199,10 @@ Məzmun 4.1-dəki altı mərhələ ilə eynidir, bölgü fərqlidir. Fəaliyyət
 @sual q4-11
 
 @kart öyrən İki rol
-- **Test idarəetmə rolu** (test management) — test prosesinə, komandaya və rəhbərliyə cavabdehdir: planlaşdırma, monitorinq və nəzarət, tamamlanma.
+- **Test idarəetmə rolu** (test management) — test prosesinə, test komandasına və test işlərinə rəhbərliyə cavabdehdir: planlaşdırma, monitorinq və nəzarət, tamamlanma.
 - **Test rolu** (testing) — testin mühəndislik tərəfi: analiz, dizayn, implementasiya, icra.
 
-Rol vəzifə adı deyil. Bir adam eyni vaxtda hər iki rolu daşıya bilər; Agile-da idarəetmə işlərinin bir hissəsini komanda özü görür.
+Rol vəzifə adı deyil. Bir adam eyni vaxtda hər iki rolu da daşıya bilər.
 
 @kart növbən cüt
 Hər fəaliyyəti əsas sualı ilə cütlə.
@@ -210,7 +212,7 @@ Hər fəaliyyəti əsas sualı ilə cütlə.
 - Test icrası = Nəticə nədir?
 - Testin tamamlanması = Nə öyrəndik?
 @izah
-Analiz “nə”ni, dizayn “necə”ni müəyyən edir. Implementasiya icraya hazırlıqdır, icra nəticəni göstərir, tamamlanma isə işi və dərsləri yekunlaşdırır.
+Analiz “nə”ni, dizayn “necə”ni müəyyən edir. İmplementasiya icraya hazırlıqdır, icra nəticəni göstərir, tamamlanma isə işi və dərsləri yekunlaşdırır.
 
 @kart nümunə
 
@@ -253,12 +255,12 @@ Retest-dən əvvəl üç sual:
 Baq staging-də var, test mühitində yoxdur. Səbəbi tapmaq üçün nəyi müqayisə edirsən?
 - [x] Build
 - [x] Ayarlar
-- [ ] Tiketin başlığı
+- [ ] Tiketin prioriteti
 - [x] Data
 - [x] Xarici xidmətlər
-- [ ] Komandadakı adam sayı
+- [ ] Baqı tapan tester
 @izah
-Eyni kod fərqli mühitdə fərqli davrana bilər: fərqli build, ayarlar, data və ya xarici xidmət (məsələn, saxta ödəniş xidməti). Tiketə hər iki mühitin nəticəsini yaz: bu fərq proqramçı üçün ən yaxşı ipucudur.
+Eyni proqram fərqli mühitdə fərqli davrana bilər: fərqli build, ayarlar, data və ya xarici xidmət (məsələn, saxta ödəniş xidməti). Tiketə hər iki mühitin nəticəsini yaz: bu fərq proqramçı üçün ən yaxşı ipucudur.
 
 @kart yadda
 
@@ -277,7 +279,7 @@ Pis mesaj: “Mühit işləmir.” Oxuyan nə baş verdiyini, nə vaxtdan olduğ
 Yaxşı mesajda bunlar olur: nə baş verir, nə vaxtdan, nəyi sınadın, nə dayanıb və kimdən nə istəyirsən. Ekran şəklini də əlavə et.
 
 @kart yoxla
-Test mühiti 502 qaytarır, SHOP-214-ün testlərini icra etmək olmur. Bu testlərə hansı status yazılır?
+Test mühiti 502 xətası verir (server əlçatan deyil), SHOP-214-ün testlərini icra etmək olmur. Bu testlərə hansı status yazılır?
 - [ ] Failed
 - [x] Blocked
 - [ ] Passed
@@ -291,7 +293,7 @@ Failed — test işlədi, nəticə gözləniləndən fərqlidir. Blocked — tes
 Bloklandın. Kimə yazırsan? Problemi sahibi ilə cütlə.
 - Test mühiti düşüb = DevOps və ya komandanın kanalı
 - Lazımi build gəlməyib = Proqramçı
-- Tələb barədə suala cavab yoxdur = Product Owner
+- Tələb aydın deyil = Product Owner
 @izah
 Sualı problemi həll edə biləcək adama ver: mühit DevOps-un və ya komandanın kanalının, build proqramçının, tələb isə Product Owner-in sahəsidir. Bilmirsənsə, komanda kanalına yaz: susmaqdan yaxşıdır.
 
@@ -331,7 +333,7 @@ Tester faktları deyir: neçə test keçib, düşənlər hansı baqa görədir v
 
 @kart yadda
 
-=== c4s7 Həll olunmuş nümunə
+=== c4s7 Həll olunmuş nümunələr
 @kart öyrən Kommunal ödəniş
 Mobil bank tətbiqinə “Kommunal ödəniş” funksiyası (işıq, su, qaz) əlavə olunur. STLC-nin hər mərhələsində görüləcək bir konkret işi tapacağıq.
 
