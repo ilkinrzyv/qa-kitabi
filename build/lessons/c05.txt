@@ -1,0 +1,269 @@
+=== c5s1
+@kart öyrən Ən kiçik hissə, ayrıca
+**Test səviyyələri** (test levels) sistemin hansı miqyasda yoxlandığını göstərir: unit, inteqrasiya, sistem və qəbul.
+
+**Unit test** (modul testi) kodun ən kiçik hissəsini — bir funksiyanı, bir metodu, bir komponenti — ayrıca yoxlayır. Adətən proqramçının özü yazır.
+
+Avtomobil zavodunda bu, hər detalın (təkər, mühərrik) ayrıca yoxlanmasıdır.
+
+@kart öyrən UI, server və baza olmadan
+Unit testlər kodla yazılan avtomatik testlərdir. Alətlər: Jest, Vitest (JavaScript), JUnit (Java), pytest (Python).
+
+```javascript
+calculateDiscount(100, 10)  // 90 qaytarmalıdır
+```
+
+Unit test bunu UI, server və baza olmadan yoxlayır. Defekti **ən ucuz və ən tez** tapır: proqramçı kodu dəyişəndə nəyisə sındırıb-sındırmadığını dərhal görür.
+
+@kart öyrən AAA: hazırla, icra et, yoxla
+Yaxşı unit test sürətli, müstəqil, təkrarlana biləndir və bir şeyi yoxlayır. Çox vaxt **AAA** quruluşu ilə yazılır:
+
+- **Arrange** (hazırla) — test dəyərlərini seç;
+- **Act** (icra et) — funksiyanı çağır;
+- **Assert** (yoxla) — nəticəni gözlənilənlə müqayisə et.
+
+@kart yoxla
+Bir proqramçı deyir: “Unit testlərimiz var, tester-ə ehtiyac yoxdur.” Haqlıdırmı?
+- [ ] Bəli: unit testlər bütün defektləri tapır
+- [x] Yox: birgə işi yuxarı səviyyələr yoxlayır
+- [ ] Bəli, əgər coverage 100%-dirsə
+- [ ] Yox, çünki unit testləri tester yazır
+@izah
+Unit testlər hissələrin ayrıca işlədiyini göstərir. Onların birlikdə və istifadəçi üçün düzgün işlədiyini isə yuxarı səviyyələr yoxlayır. 100% coverage də defektsizlik demək deyil.
+
+@kart nümunə
+
+@kart növbən düz
+`calculateDiscount(100, 10)` funksiyası 90 qaytarmalıdır. Bu unit testi AAA ardıcıllığı ilə qur.
+@cavab Arrange: qiymət 100, endirim 10 | Act: calculateDiscount(100, 10) çağır | Assert: nəticə 90-dır
+@artıq Səbəti UI-də aç | Assert: nəticə 110-dur
+@izah
+Əvvəl dəyərlər hazırlanır, sonra funksiya çağırılır, sonda nəticə gözlənilənlə müqayisə olunur. Unit test UI-siz işləyir, gözlənilən nəticə isə tələbdən gəlir — 90.
+
+@kart yadda
+
+=== c5s2
+@kart öyrən Hissələr arasındakı əlaqə
+**İnteqrasiya testi** (integration testing) modulların və ya sistemlərin bir-biri ilə əlaqəsini yoxlayır: məlumat düzgün ötürülürmü?
+
+Misal: qeydiyyat modulu istifadəçini yaradır, e-poçt servisi təsdiq məktubu göndərir. Hər modul ayrıca işləyir. Amma qeydiyyat modulu emaili səhv formatda ötürürsə, məktub getmir — bu, inteqrasiya defektidir.
+
+@kart öyrən İki növ inteqrasiya
+- **Komponent inteqrasiyası** — bir sistemin daxilindəki modullar.
+- **Sistem inteqrasiyası** — xarici xidmətlər: ödəniş sistemi, SMS servisi, xəritə.
+
+Avtomobil zavodunda bu, detalların birləşməsidir: mühərrik və sürət qutusu. Tester üçün: API testləri (Fəsil 15) çox vaxt inteqrasiya səviyyəsində aparılır.
+
+@kart öyrən Big Bang, top-down, bottom-up
+İnteqrasiyanın üç yanaşması var:
+
+- **Big Bang** — bütün modullar birdən birləşdirilir. Defekt çıxanda onun yerini tapmaq çətindir.
+- **Top-down** (yuxarıdan aşağı) — hazır olmayan aşağı modulların yerinə **stub** (saxta əvəzedici) qoyulur.
+- **Bottom-up** (aşağıdan yuxarı) — hazır olmayan yuxarı modulların yerinə **driver** (çağırıcı proqram) işlədilir.
+
+@kart yoxla
+Ödəniş modulu hazırdır, amma onu çağıran yuxarı modul — səbət — hələ yazılmayıb. Ödənişi yoxlamaq üçün nə işlədilir?
+- [x] Driver
+- [ ] Stub
+- [ ] Big Bang
+- [ ] UAT
+@izah
+Hazır olmayan yuxarı modulun yerinə driver (çağırıcı proqram) işlədilir — bu, bottom-up yanaşmasıdır. Stub isə hazır olmayan aşağı modulları əvəz edir.
+
+@kart nümunə
+
+@kart növbən cüt
+İnteqrasiya defektləri çox vaxt hissələrin “tikiş yerində” olur. Hər defekt növünü misalı ilə cütlə.
+- Format = Tarix: 24.10.2026 / 2026-10-24
+- Vahid = Məbləğ qəpiklə gedir, manatla oxunur
+- Kodlaşdırma = “ə” hərfi “?” kimi çatır
+- Ardıcıllıq = Ödənişdən əvvəl “göndərildi”
+@izah
+Bir modul tarixi “24.10.2026”, digəri “2026-10-24” gözləyir — format. Məbləğ qəpiklə göndərilib manatla oxunur — vahid. Azərbaycan hərfləri başqa sistemə “?” kimi çatır — kodlaşdırma. Sifariş ödənişdən əvvəl “göndərildi” statusuna keçir — ardıcıllıq.
+
+@kart yadda
+
+=== c5s3
+@kart öyrən Bütöv sistem, uçdan-uca
+**Sistem testi** (system testing) bütöv sistemi istifadəçi gözü ilə, uçdan-uca (end-to-end) yoxlayır. Bunu tester-lər edir.
+
+Misal: onlayn mağazada istifadəçi qeydiyyatdan keçir, məhsul axtarır, səbətə əlavə edir, ödəyir və təsdiq emaili alır.
+
+Manual tester-in işinin əsas hissəsi bu səviyyədədir.
+
+@kart öyrən Nə edir və necə edir
+Sistem testində həm **funksional** (nə edir), həm **qeyri-funksional** tərəflər (necə edir: sürət, təhlükəsizlik) yoxlanır. UI-də görünənin bazada düzgün saxlanması da yoxlanır.
+
+Aşağı səviyyələrdə yoxlananı təkrarlamaq lazım deyil: sistem testi bütövün davranışına və hissələrin birgə işinə fokuslanır.
+
+@kart öyrən Mühit canlıya yaxın olmalıdır
+Sistem testi istehsala (production) mümkün qədər yaxın test mühitində aparılır. Mühitlər adətən zəncir təşkil edir: dev → test/QA → staging → production. Staging canlıya ən yaxın olandır.
+
+Tapılan problemin bir hissəsi mühitdən qaynaqlanır: köhnə baza, fərqli konfiqurasiya, söndürülmüş xarici servis.
+
+@kart yoxla
+Sistem testində sifarişdən sonra SMS gəlmir. Məlum olur ki, test mühitində SMS servisi söndürülüb. Bu nə deməkdir?
+- [x] Problem mühitdən qaynaqlanır
+- [ ] Bu, unit defektidir
+- [ ] SMS-i yalnız qəbul testində yoxlamaq olar
+- [ ] Sistem testinə ehtiyac yoxdur
+@izah
+Sistem testində tapılan problemin bir hissəsi mühitdən gəlir: köhnə baza, fərqli konfiqurasiya, söndürülmüş xarici servis. Ona görə mühit canlıya nə qədər yaxın olsa, nəticə o qədər etibarlıdır.
+
+@kart nümunə
+
+@kart növbən seç
+Onlayn mağaza. Hansı yoxlamalar sistem testinə aiddir?
+- [x] Qeydiyyatdan ödənişə tam ssenari
+- [x] Bütöv saytın cavab sürəti
+- [x] UI-dəki məbləğ bazada da eynidir
+- [ ] Endirim funksiyası, UI-siz
+- [ ] Mağaza sahibi sistemi qəbul edir
+@izah
+Sistem testi bütöv məhsula baxır: uçdan-uca ssenari, qeyri-funksional tərəflər (sürət) və UI ilə bazanın uyğunluğu. Endirim funksiyasını ayrıca yoxlamaq unit testdir, mağaza sahibinin qəbulu isə qəbul testidir.
+
+@kart yadda
+
+=== c5s4
+@kart öyrən Qəbul etməyə hazırdırmı?
+**Qəbul testi** (acceptance testing) bu suala cavab verir: məhsul biznes ehtiyaclarına və istifadəçi gözləntilərinə cavab verirmi, qəbul etməyə hazırdırmı?
+
+Avtomobil zavodunda bu, müştərinin sınaq sürüşüdür. Məqsəd baq tapmaqdan çox “qəbul edirikmi?” sualına cavabdır.
+
+@kart öyrən UAT, alpha, beta
+- **UAT** (User Acceptance Testing, istifadəçi qəbul testi) — real istifadəçilər və ya müştəri nümayəndələri real ssenarilərlə yoxlayır.
+- **Alpha test** — şirkətin daxilində, proqramçılardan başqa əməkdaşlar tərəfindən.
+- **Beta test** — real istifadəçilərin kiçik qrupu tərəfindən, real mühitdə.
+
+UAT-da əsas söz istifadəçinindir. Tester ona kömək edə, ssenari hazırlaya bilər.
+
+@kart öyrən Texniki və qanuni qəbul
+- **Əməliyyat qəbulu** (operational acceptance) — ehtiyat nüsxə, bərpa, monitorinq kimi texniki hazırlıq. Sistemin “gecə saat 3-də” də işləyəcəyini yoxlayır.
+- **Müqavilə və qanuni qəbul** (contractual / regulatory) — müqavilə şərtlərinə və qanunlara uyğunluq.
+
+@kart yoxla
+@sual q5-6
+
+@kart nümunə
+
+@kart növbən cüt
+Hər vəziyyəti qəbul testinin növü ilə cütlə.
+- Sifarişçi real ssenarilərlə qəbul edir = UAT
+- Şirkətin öz əməkdaşları sınayır = Alpha test
+- “Beta versiya” yükləyən istifadəçilər = Beta test
+- Ehtiyat nüsxədən bərpa yoxlanır = Əməliyyat qəbulu
+@izah
+UAT-da real istifadəçilər və ya müştəri nümayəndələri real ssenariləri keçir. Alpha şirkətin daxilində, beta real istifadəçilərin kiçik qrupu ilə real mühitdə aparılır. Ehtiyat nüsxə və bərpa əməliyyat qəbulunun işidir.
+
+@kart yadda
+
+=== c5s5
+@kart öyrən Dörd səviyyə bir cədvəldə
+| Səviyyə | Nə yoxlanılır | Kim edir |
+| --- | --- | --- |
+| Unit | Bir funksiya, komponent | Proqramçı |
+| İnteqrasiya | Modullar arası əlaqə | Proqramçı, tester |
+| Sistem | Bütöv sistem | Tester |
+| Qəbul | Biznes ehtiyacına uyğunluq | Müştəri, istifadəçilər |
+
+Miqyas unitdən qəbula doğru böyüyür.
+
+@kart öyrən ISTQB-də beş səviyyə
+ISTQB inteqrasiyanı ikiyə bölür: komponent (unit), komponent inteqrasiyası, sistem, sistem inteqrasiyası və qəbul.
+
+Səviyyələr bu xüsusiyyətlərlə fərqlənir: test obyekti (nə yoxlanılır), məqsəd, **test əsası** (test nəyə əsasən yazılır), tipik defektlər və cavabdehlik. Məsələn, sistem testinin əsası tələblər, user story və use case-dir, qəbulunku isə biznes tələbləri və qəbul meyarlarıdır.
+
+@kart öyrən Aşağıda tapmaq ucuzdur
+Aşağı səviyyədə tutulmayan defekt yuxarıya çıxır və orada daha baha başa gəlir: unitdə 1 dəqiqəlik düzəliş sistem testində saatlıq araşdırmaya çevrilir.
+
+Ona görə səviyyələr bir-birini əvəz etmir, tamamlayır. Defekti ən aşağı mümkün səviyyədə tapmaq ən ucuzudur.
+
+@kart yoxla
+@sual q5-11
+
+@kart nümunə
+
+@kart növbən cüt
+Onlayn mağaza. Hər səviyyəni öz yoxlaması ilə cütlə.
+- Unit = Endirim funksiyası düz hesablayır
+- İnteqrasiya = Səbət ödənişə düz məbləğ ötürür
+- Sistem = Qeydiyyatdan ödənişə tam alış
+- Qəbul = Sahibi real sifarişlərlə qəbul edir
+@izah
+Unit bir funksiyaya, inteqrasiya iki hissənin əlaqəsinə, sistem bütöv ssenariyə, qəbul isə biznes ehtiyacına baxır: mağaza sahibi sistemi real sifarişlərlə qəbul edir.
+
+@kart yadda
+
+=== c5x1
+@kart öyrən Canlıya çıxandan sonra da test
+Məhsul canlıya çıxandan sonra da dəyişir və hər dəyişiklik test tələb edir. Buna **baxım testi** (maintenance testing) deyilir. Səbəbləri (triggers):
+
+- **Dəyişiklik** (modification): yeni funksiya, defekt düzəlişi, təcili düzəliş (hotfix), əməliyyat sisteminin və ya kitabxananın yenilənməsi.
+- **Köçürmə** (migration): sistemin yeni serverə, buluda və ya platformaya keçməsi; köhnə datanın köçürülməsi.
+- **İstismardan çıxarma** (retirement): sistem bağlananda datanın arxivlənməsi, saxlanma müddəti və bərpa imkanı.
+
+@kart öyrən Dəyişiklik və regression
+Baxım testinin iki hissəsi var: dəyişikliyin özünü yoxlamaq və dəyişməyən hissələrin sınmadığını yoxlamaq (regression).
+
+Nə qədər test lazım olduğunu **təsir analizi** (impact analysis) göstərir: dəyişiklik sistemin hansı hissələrinə toxuna bilər? Endirim hesablaması dəyişibsə, səbət, sifariş, qəbz və hesabatlar yoxlanır, profil səhifəsi isə yox.
+
+@kart öyrən Təsir analizi nə vaxt çətinləşir?
+Əgər tələblər və testlər köhnəlibsə, izlənə bilmə (1.6) yoxdursa, avtomatik regression testləri azdırsa və sistemi bilən adamlar komandadan gedibsə.
+
+Hotfix-də vaxt azdır: düzəlişin özü, ən riskli əlaqəli funksiyalar və smoke test yoxlanır. Tam regression növbəti planlı relizdə aparılır.
+
+@kart yoxla
+@sual q5-9
+
+@kart nümunə
+
+@kart növbən seç
+Şirkət köhnə mobil tətbiqi bağlayır (retirement). Baxım testində nələri yoxlayırsan?
+- [x] Datanın arxivi
+- [x] İstifadəçilərə bildiriş
+- [x] Yeni tətbiqə yönləndirmə
+- [x] Arxivin açılıb-açılmadığı
+- [ ] Yeni endirim düsturu
+- [ ] Axtarışın sürəti
+@izah
+Sistem bağlananda data arxivlənir, qanunla müəyyən müddət saxlanır və lazım olanda bərpa oluna bilməlidir — ona görə arxivin açılması da yoxlanır. İstifadəçilərə bildiriş və yeni tətbiqə yönləndirmə də test olunur. Bağlanan tətbiqdə yeni düstur və sürət yoxlanmır.
+
+@kart yadda
+
+=== c5s7 Həll olunmuş nümunələr
+@kart öyrən Taksi tətbiqi: dörd yoxlama
+Hər yoxlamanın səviyyəsini müəyyən et:
+
+- (a) Qiyməti hesablayan funksiya 5 km üçün 5 × 0,80 + 1,50 = 5,50 AZN qaytarırmı?
+- (b) Sərnişin sifariş verəndə sürücü tətbiqinə bildiriş gedirmi?
+- (c) Sərnişin tətbiqi açır, taksi çağırır, gedir, ödəyir və sürücünü qiymətləndirir — tam ssenari.
+- (d) 50 real sürücü və sərnişin yeni versiyanı bir həftə şəhərdə istifadə edir.
+
+Həlli açmazdan əvvəl özün fikirləş.
+
+@kart yoxla
+(d) bəndi: 50 real sürücü və sərnişin yeni versiyanı bir həftə şəhərdə istifadə edir. Bu nədir?
+- [ ] Sistem testi
+- [ ] Alpha test
+- [x] Beta test
+- [ ] İnteqrasiya testi
+@izah
+Real istifadəçilər, real mühit — bu, qəbul səviyyəsidir, növü beta testdir. Alpha olsaydı, yeni versiyanı şirkətin öz əməkdaşları sınayardı.
+
+@kart nümunə c5s7
+
+@kart növbən variant
+(c) ssenarisində tester həm ödənişin düzgünlüyünü, həm də tətbiqin sürətini yoxlayır. Hansı fikir doğrudur?
+- [x] Hər iki yoxlama sistem səviyyəsindədir
+- [ ] Sürət ölçülürsə, bu sistem testi deyil
+- [ ] Sürəti yalnız unit testlə ölçmək olar
+- [ ] Ödənişin yoxlanması qəbul testidir
+@izah
+Səviyyə “hansı miqyasda?” sualına cavab verir, növ isə “nəyi yoxlayırıq?” sualına. Sistem səviyyəsində həm funksional, həm performans testi ola bilər.
+
+@kart yadda
+- Bir funksiya, UI-siz — unit.
+- Hissələr arasında məlumat ötürülməsi — inteqrasiya.
+- Bütöv sistem, uçdan-uca — sistem.
+- Real istifadəçilər, real mühit — qəbul (beta).
+- Səviyyə miqyası, növ isə nəyin yoxlandığını deyir.
