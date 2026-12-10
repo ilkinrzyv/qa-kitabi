@@ -17,10 +17,12 @@ Cədvəlin yuxarısında şərtlər (conditions), aşağısında nəticələr (a
 
 | | Q1 | Q2 | Q3 | Q4 |
 | --- | --- | --- | --- | --- |
-| Qeydiyyatda? | Xeyr | Bəli | Bəli | Bəli |
-| Bloklanıb? | — | Bəli | Xeyr | Xeyr |
-| Şifrə düzgün? | — | — | Bəli | Xeyr |
-| **Nəticə** | “Email və ya şifrə yanlışdır” | “Hesab bloklanıb” | Daxil olur | “Email və ya şifrə yanlışdır” |
+| Qeydiyyatda? | X | B | B | B |
+| Bloklanıb? | — | B | X | X |
+| Şifrə düzgün? | — | — | B | X |
+| **Nəticə** | xəta | blok | giriş | xəta |
+
+B — Bəli, X — Xeyr. Xəta: “Email və ya şifrə yanlışdır”, blok: “Hesab bloklanıb”.
 
 @kart yoxla
 @sual q9-3
@@ -29,10 +31,10 @@ Cədvəlin yuxarısında şərtlər (conditions), aşağısında nəticələr (a
 
 @kart növbən düz
 Qərar cədvəlini qurmağın addımlarını sıraya düz.
-@cavab Şərtləri yaz | Nəticələri yaz | Kombinasiyaları say: 2ⁿ | Hər birinin nəticəsini yaz | “—” ilə sadələşdir | Hər sütuna bir test yaz
+@cavab Şərtləri və nəticələri yaz | Kombinasiyaları say: 2ⁿ | Hər kombinasiyanın nəticəsini yaz | “—” ilə sadələşdir | Hər sütuna bir test yaz
 @artıq Kodun budaqlarını say
 @izah
-Əvvəl şərtlər və nəticələr yazılır, sonra 2ⁿ düsturu ilə heç bir kombinasiyanın unudulmadığı yoxlanır. Hər kombinasiyaya nəticə yazılır, təsir etməyən şərtlər “—” ilə birləşir və hər sütun bir test olur. Budaqları saymaq white box-un işidir.
+Əvvəl şərtlər və nəticələr yazılır, sonra 2ⁿ düsturu ilə heç bir kombinasiyanın unudulmadığı yoxlanır. Hər kombinasiyaya nəticə yazılır, təsir etməyən şərtə “—” qoyulur, eyni sütunlar birləşir və hər sütun bir test olur. Budaqları saymaq white box-un işidir.
 
 @kart yadda
 
@@ -60,7 +62,7 @@ Bank tətbiqində 3 dəfə səhv şifrə yazanda hesab bloklanır. **Vəziyyət 
 - **Etibarsız keçidləri** yoxla — cədvəldə “olmamalı” olan xanaları. Ən çox defekt burada tapılır.
 - Əlavə suallar ver: uğurlu girişdən sonra sayğac sıfırlanırmı? Blok nə vaxt və necə açılır?
 
-Yalnız diaqramdakı oxları keçmək kifayət deyil: istifadəçinin cəhd edə biləcəyi, amma diaqramda olmayan hərəkətlər də yoxlanılır.
+Yalnız icazə verilən keçidləri yoxlamaq kifayət deyil: istifadəçinin cəhd edə biləcəyi, amma baş verməməli olan hərəkətlər də yoxlanılır.
 
 @kart yoxla
 @sual q9-4
@@ -102,18 +104,18 @@ Brauzer (Chrome, Firefox, Edge) × OS (Windows, macOS, Linux) × Dil (AZ, EN) = 
 Testlərin sayı ən azı ən böyük iki parametrin variantlarının hasili qədərdir: 3 × 3 = 9.
 
 @kart öyrən Pairwise-a kor-koranə güvənmə
-- Kritik kombinasiya (məsələn, ən populyar brauzer və OS) cədvəldə yoxdursa, onu əlavə et.
+- Kritik kombinasiya (məsələn, ən populyar brauzer, OS və dil birlikdə) cədvəldə yoxdursa, onu əlavə et.
 - Üç parametrin birlikdə yaratdığı defekt pairwise dəstinə düşməyə bilər.
-- Mümkün olmayan cütləri çıxar: Safari Windows-da işləmir.
+- Mümkün olmayan cütləri cədvəldən çıxar, yoxsa plan real olmayan testlərlə dolar.
 
 Böyük cədvəllər üçün alətlər var, məsələn, Microsoft-un pulsuz PICT aləti.
 
 @kart yoxla
 Parametrlər: Brauzer (4 variant), Dil (2), Rejim (2: gündüz, gecə). Bütün kombinasiyalar neçədir və pairwise üçün ən azı neçə test lazımdır?
-- [x] 16 və 8
 - [ ] 16 və 4
 - [ ] 8 və 4
 - [ ] 16 və 16
+- [x] 16 və 8
 @izah
 4 × 2 × 2 = 16 kombinasiya. Ən böyük iki parametr 4 × 2 = 8 verir: brauzer × dil cütləri onsuz da 8 dənədir, ona görə 8 testdən az olmaz.
 
@@ -130,11 +132,11 @@ Parametrlər: Rejim (Gündüz, Gecə), Dil (AZ, EN), Ölçü (Kiçik, Böyük). 
 
 Hansı cütlər hələ əhatə olunmayıb?
 - [x] Gecə + EN
-- [x] Gecə + Kiçik
-- [x] EN + Kiçik
 - [ ] Gündüz + AZ
-- [ ] AZ + Böyük
 - [ ] Gündüz + Böyük
+- [x] EN + Kiçik
+- [ ] AZ + Böyük
+- [x] Gecə + Kiçik
 @izah
 Gündüz + AZ 1-ci, Gündüz + Böyük 2-ci, AZ + Böyük 3-cü testdə var. Qalan üç cütü bir test birdən əhatə edir: Gecə, EN, Kiçik. Beləcə 8 kombinasiya əvəzinə 4 test kifayət edir.
 
@@ -162,9 +164,9 @@ Gündüz + AZ 1-ci, Gündüz + Böyük 2-ci, AZ + Böyük 3-cü testdə var. Qal
 
 @kart yoxla
 Yeni başlayan tester error guessing edə bilərmi?
-- [x] Bəli, yazılı siyahıdan istifadə edirsə
 - [ ] Xeyr, bu yalnız təcrübəlilər üçündür
 - [ ] Bəli, amma yalnız avtomatik testlə
+- [x] Bəli, yazılı siyahıdan istifadə edirsə
 - [ ] Xeyr, əvvəl kodu öyrənməlidir
 @izah
 Error guessing yeni başlayan üçün də işləyir — əgər yazılı siyahıdan istifadə edirsə. Təcrübə siyahını zamanla böyüdür: tapılan hər baq onu zənginləşdirir.
@@ -219,14 +221,14 @@ Bu, gözlənilməz vəziyyətdir və istifadəçi pulu ala bilmir — istisna. A
 
 @kart növbən seç
 Use case: “Metro kartının balansını onlayn artırmaq”. Hansılar istisnadır?
-- [x] Bank kartı rədd edir
-- [x] Ödəniş zamanı internet kəsilir
-- [x] Metro kartının nömrəsi tapılmır
-- [ ] Saxlanmış bank kartını seç
-- [ ] Məbləği əl ilə yaz
 - [ ] Nömrəni yaz, məbləği seç, ödə
+- [x] Metro kartının nömrəsi tapılmır
+- [ ] Məbləği əl ilə yaz
+- [x] Bank kartında pul çatmır
+- [ ] Qəbz istə
+- [x] Metro kartı bloklanıb
 @izah
-Kartın rədd edilməsi, internetin kəsilməsi və tapılmayan nömrə xəta vəziyyətləridir — istisnalar. Saxlanmış kartı seçmək və məbləği əl ilə yazmaq alternativ, amma uğurlu yollardır. Sonuncu əsas axındır.
+Tapılmayan nömrə, çatmayan pul və bloklanmış kart xəta vəziyyətləridir — istisnalar. Məbləği əl ilə yazmaq və qəbz istəmək başqa, amma uğurlu yollardır — alternativ axınlar. “Nömrəni yaz, məbləği seç, ödə” isə əsas axındır.
 
 @kart yadda
 
@@ -266,9 +268,9 @@ Hər tələbi uyğun texnika ilə cütlə.
 - “Əgər VIP-dirsə və 100 AZN-dən çox…” = Qərar cədvəli
 - “Abunəlik dayandırılandan sonra…” = Vəziyyət keçidləri
 - “4 brauzer, 3 OS, 2 dil” = Pairwise
-- “Parolun bərpası addım-addım” = Use case
+- “Şifrənin bərpası addım-addım” = Use case
 @izah
-“Arasında” dəyər aralığıdır — EP + BVA. “Əgər … və …” şərtlərin birləşməsidir — qərar cədvəli. “… olduqdan sonra” vəziyyətdən asılılıqdır — vəziyyət keçidləri. Çoxlu parametr pairwise-a, addım-addım proses use case-ə gedir.
+“Arasında” dəyər aralığıdır — EP + BVA. “Əgər … və …” şərtlərin birləşməsidir — qərar cədvəli. “… dayandırılandan sonra” vəziyyətdən asılılıqdır — vəziyyət keçidləri. Çoxlu parametr pairwise-a, addım-addım proses use case-ə gedir.
 
 @kart yadda
 
@@ -286,7 +288,7 @@ Mümkün olmayan sütunlar sayılmır: yaş eyni anda həm 18-dən kiçik, həm 
 - **Bütün keçidlər** (all transitions) — etibarlı keçidlər və etibarsız cəhdlər. İlk ikisini də əhatə edir; kritik sistemlər üçün minimum budur.
 
 @kart öyrən Test case keçiddən fərqlidir
-Bir test case bir neçə keçidi ardıcıl keçə bilər, ona görə test case-lərin sayı keçidlərin sayından az olur. Bank girişində 6 etibarlı keçid var:
+Bir test case bir neçə keçidi ardıcıl keçə bilər, ona görə test case-lərin sayı keçidlərin sayından az olur. Bank girişindəki 6 etibarlı keçidi 4 test case əhatə edir:
 
 | Test case | Keçidlər |
 | --- | --- |
@@ -298,12 +300,21 @@ Bir test case bir neçə keçidi ardıcıl keçə bilər, ona görə test case-l
 Etibarsız keçid isə test case-i bitirir: hər test case-də yalnız bir etibarsız keçid yoxlanılır, yoxsa biri digərini gizlədə bilər (defect masking).
 
 @kart yoxla
-@sual q9-10
+@sual q9-11
 
 @kart nümunə
 
 @kart növbən cüt
-Bank girişində 6 etibarlı keçid var: 0 → Daxil, 0 → 1, 1 → Daxil, 1 → 2, 2 → Daxil, 2 → Bloklanıb. Hər test dəstini etibarlı keçid əhatəsi ilə cütlə.
+Bank girişində 6 etibarlı keçid var: 0 → Daxil, 0 → 1, 1 → Daxil, 1 → 2, 2 → Daxil, 2 → Bloklanıb.
+
+| Test case | Keçidlər |
+| --- | --- |
+| TC1 | 0 → Daxil |
+| TC2 | 0 → 1 → Daxil |
+| TC3 | 0 → 1 → 2 → Daxil |
+| TC4 | 0 → 1 → 2 → Bloklanıb |
+
+Hər dəsti etibarlı keçid əhatəsi ilə cütlə.
 - Yalnız TC1 = 1 / 6 ≈ 17%
 - Yalnız TC4 = 3 / 6 = 50%
 - TC3 + TC4 = 4 / 6 ≈ 67%
@@ -330,8 +341,6 @@ Bu tələbdə neçə şərt və neçə kombinasiya var?
 @izah
 Şərtlər: Premium üzvdür? Sifariş ≥ 30 AZN? Təcili çatdırılma? Hər biri Bəli/Xeyr, ona görə 2³ = 8 kombinasiya.
 
-@kart nümunə c9s8
-
 @kart növbən cüt
 Hər sifarişi çatdırılma haqqı ilə cütlə.
 - Premium, 20 AZN, təcili = 5 AZN
@@ -341,6 +350,8 @@ Hər sifarişi çatdırılma haqqı ilə cütlə.
 @izah
 Premium üçün məbləğin fərqi yoxdur, təcili isə +5 AZN: 0 + 5 = 5. 45 AZN ≥ 30 — pulsuz. 29,99 AZN 30-dan azdır — 3 AZN, təcili ilə 3 + 5 = 8.
 
+@kart nümunə c9s8
+
 @kart öyrən Sifariş statusları
 Onlayn mağazada sifariş statusları: Yaradılıb → Ödənilib → Göndərilib → Çatdırılıb.
 
@@ -348,19 +359,19 @@ Sifariş “Yaradılıb” və “Ödənilib” vəziyyətlərində ləğv edil�
 
 @kart növbən seç
 Hansı cəhdlərə sistem icazə verməməlidir?
-- [x] Göndərilib → Ləğv et
 - [x] Çatdırılıb → Ləğv et
-- [x] Yaradılıb → birbaşa Göndərilib
 - [ ] Ödənilib → Ləğv et
 - [ ] Yaradılıb → Ödənilib
 - [ ] Ödənilib → Göndərilib
+- [x] Göndərilib → Ləğv et
+- [x] Yaradılıb → birbaşa Göndərilib
 @izah
 Göndərildikdən sonra ləğv olmaz — həm “Göndərilib”, həm “Çatdırılıb” vəziyyətində. Ödənişsiz göndərmə də olmaz. “Ödənilib” vəziyyətində isə ləğv etmək olar.
 
 @kart nümunə c9s9
 
 @kart yadda
-- 3 şərt → 2³ = 8 kombinasiya; təsir etməyən şərt “—” ilə birləşir.
+- 3 şərt → 2³ = 8 kombinasiya; təsir etməyən şərtə “—” qoyulur, eyni sütunlar birləşir.
 - “≥ 30” şərti sərhəddir: 29,99 və 30,00 dəyərlərini işlət.
 - Vəziyyət keçidlərində etibarsız cəhdləri də test et.
 - Tələbdə nəticə yazılmayıbsa (pul nə vaxt qaytarılır?), soruş.

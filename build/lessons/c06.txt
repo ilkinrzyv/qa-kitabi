@@ -4,7 +4,7 @@
 
 Mobil telefonu düşün. Zəng edə bilirmi, mesaj göndərə bilirmi — bunlar funksionaldır. Batareya nə qədər davam edir, nə qədər tez açılır, düşəndə sınırmı — bunlar qeyri-funksionaldır.
 
-ISTQB dörd növ sayır: funksional, qeyri-funksional, black-box və white-box. Dördü də bütün səviyyələrdə işlədilə bilər.
+ISTQB dörd növ sayır: funksional, qeyri-funksional, black-box və white-box (son ikisi Fəsil 7-də). Dördü də bütün səviyyələrdə işlədilə bilər.
 
 @kart öyrən Sistem NƏ edir?
 **Funksional test** (functional testing) sistemin NƏ etdiyini yoxlayır: tələbdə yazılan davranış düzgün işləyirmi?
@@ -18,10 +18,10 @@ Bəzi funksional davranışlar ekranda görünmür: e-poçtun göndərilməsi, b
 
 @kart yoxla
 Hansı yoxlama funksional testdir?
-- [x] Filtr seçilən qiymət aralığını göstərirmi?
 - [ ] Səhifə 2 saniyədən tez açılırmı?
 - [ ] Batareya nə qədər davam edir?
 - [ ] Sistem bir həftədən sonra yavaşlayırmı?
+- [x] Filtr seçilən qiymət aralığını göstərirmi?
 @izah
 Filtr tələbdə yazılan davranışdır — sistemin NƏ etdiyi. Sürət, batareya və uzun müddət işləmə isə sistemin NECƏ işlədiyinə aiddir — qeyri-funksionaldır.
 
@@ -29,13 +29,13 @@ Filtr tələbdə yazılan davranışdır — sistemin NƏ etdiyi. Sürət, batar
 
 @kart növbən seç
 Tələb: “Qeydiyyatdan sonra istifadəçiyə təsdiq məktubu göndərilir.” Hansılar funksional test ideyasıdır?
+- [ ] 1000 istifadəçidə sayt çökmür
 - [x] Məktub düzgün ünvana gedir
+- [ ] Forma 2 saniyədən tez açılır
 - [x] Səhv emaildə aydın xəta çıxır
 - [x] İstifadəçi bazaya yazılır
-- [ ] Forma 2 saniyədən tez açılır
-- [ ] 1000 istifadəçidə sayt çökmür
 @izah
-Məktubun getməsi, xəta halı və bazaya yazılma — hamısı sistemin davranışıdır, sonuncu ikisi ekranda görünməsə də. Sürət və yükə dözüm isə sistemin NECƏ işlədiyinə baxır — qeyri-funksional testdir.
+Məktubun getməsi, xəta halı və bazaya yazılma — hamısı sistemin davranışıdır. Məktubun göndərilməsi və bazaya yazılma ekranda görünmür, amma yenə funksionaldır. Sürət və yükə dözüm isə sistemin NECƏ işlədiyinə baxır — qeyri-funksional testdir.
 
 @kart yadda
 
@@ -45,13 +45,17 @@ Məktubun getməsi, xəta halı və bazaya yazılma — hamısı sistemin davran
 
 Funksiya işləsə belə, yavaş və ya təhlükəlidirsə, məhsul uğursuz ola bilər. Bu xüsusiyyətlərin çoxu ISO/IEC 25010 keyfiyyət modelindən gəlir.
 
-@kart öyrən Növlər
+@kart öyrən Qeyri-funksional növlər (1)
 | Növ | Nəyi yoxlayır |
 | --- | --- |
 | Performance (performans) | Sürət və cavab müddəti |
 | Usability (istifadə rahatlığı) | İstifadə nə qədər asan və aydındır |
 | Security (təhlükəsizlik) | Məlumatların qorunması |
 | Compatibility (uyğunluq) | Brauzer, OS və cihazlarda işləmə |
+
+@kart öyrən Qeyri-funksional növlər (2)
+| Növ | Nəyi yoxlayır |
+| --- | --- |
 | Accessibility (əlçatanlıq) | Məhdudiyyətli insanların istifadə imkanı |
 | Reliability (etibarlılıq) | Uzun müddət nasazlıqsız işləmə |
 | Localization (lokalizasiya) | Dil, tarix və valyuta formatları |
@@ -84,7 +88,7 @@ Usability — istifadənin asanlığı, security — məlumatların qorunması, 
 @kart yadda
 
 === c6s3
-@kart öyrən Smoke: build-ə dəyərmi?
+@kart öyrən Smoke: build yararlıdırmı?
 Proqramda dəyişiklik olanda (yeni build, düzəliş) dörd növ test gündəmə gəlir.
 
 **Smoke test** (smoke testing): yeni build-in əsas funksiyaları işləyirmi, ümumiyyətlə test etməyə dəyərmi? Bu, **geniş, amma dayaz** yoxlamadır: 10–30 dəqiqə. Ad elektronikadan gəlir: yeni cihazı ilk dəfə işə salanda tüstü çıxırsa, daha dərin yoxlamağa ehtiyac yoxdur.
@@ -105,13 +109,7 @@ Bəzi komandalar bu sözləri fərqli işlədir, ona görə komandanın terminol
 Regression hər dəyişiklikdən sonra təkrarlanır və geniş əhatəlidir — ona görə ən çox avtomatlaşdırılan növdür.
 
 @kart yoxla
-Baq düzəldildi, retest keçdi. Bu, düzəlişin başqa yeri sındırmadığını göstərirmi?
-- [ ] Bəli, retest hər şeyi yoxlayır
-- [x] Yox, bunu regression yoxlayır
-- [ ] Yox, bunu smoke yoxlayır
-- [ ] Bəli, əgər baq kiçikdirsə
-@izah
-Retest yalnız baqın düzəldiyini göstərir: “bu baq düzəldi?” Düzəlişin yan təsirlərini — “başqa yer sınmayıb?” — regression tapır.
+@sual q6-7
 
 @kart nümunə
 
@@ -132,21 +130,21 @@ Smoke bütün build üçündür, geniş və dayaz. Sanity konkret dəyişiklik �
 - **Installation testing** — quraşdırma, yeniləmə və silmə.
 - **Recovery testing** — sistem nasazlıqdan sonra necə bərpa olunur: server yenidən başlayanda data itirmi?
 
+@kart öyrən Tez-tez lazım olur
+Mobil tətbiqin yeniləməsində data itməsi və ya ödəniş zamanı server çöküşü real həyatda tez-tez baş verir. Installation və recovery testləri məhz bunları tutur.
+
+Recovery sualları biznes üçün belə səslənir: “nə qədər itkiyə dözə bilərik?”
+
 @kart öyrən Daha bir neçə növ
 - **Data miqrasiyası testi** — köhnə sistemdən yenisinə keçəndə məlumatın tam və düzgün köçməsi.
 - **A/B test** — iki versiyanı fərqli istifadəçi qruplarına göstərib hansının daha yaxşı işlədiyini ölçmək. Bu, daha çox biznes eksperimentidir.
 - **Chaos testing** — qəsdən nasazlıq yaratmaq (serveri söndürmək) və sistemin necə dözdüyünü görmək.
 
-@kart öyrən Nadir lazım deyil
-Mobil tətbiqin yeniləməsində data itməsi və ya ödəniş zamanı server çöküşü real həyatda tez-tez baş verir. Installation və recovery testləri məhz bunları tutur.
-
-Recovery sualları biznes üçün belə səslənir: “nə qədər itkiyə dözə bilərik?”
-
 @kart yoxla
 Yeni versiyaya yenilənəndən sonra istifadəçinin qeydləri itdi. Bunu hansı test tutmalı idi?
-- [x] Installation testing
 - [ ] A/B test
 - [ ] Chaos testing
+- [x] Installation testing
 - [ ] Smoke test
 @izah
 Installation testing quraşdırmanı, yeniləməni və silməni yoxlayır: yeniləmədə data itməməlidir.
@@ -155,11 +153,11 @@ Installation testing quraşdırmanı, yeniləməni və silməni yoxlayır: yenil
 
 @kart növbən seç
 Hansılar recovery testinin sualıdır?
-- [x] Server yenidən başlayanda data itirmi?
-- [x] Ehtiyat nüsxədən bərpa neçə dəqiqədir?
-- [x] Yarımçıq əməliyyatlar nə olur?
 - [ ] Hansı dizayn daha çox satır?
+- [x] Server yenidən başlayanda data itirmi?
+- [x] Yarımçıq əməliyyatlar nə olur?
 - [ ] Proqram silinəndə nə qalır?
+- [x] Ehtiyat nüsxədən bərpa nə qədər çəkir?
 @izah
 Recovery sistemin nasazlıqdan sonra necə bərpa olunduğuna baxır: data, bərpa vaxtı, yarımçıq əməliyyatlar. Dizaynların müqayisəsi A/B testdir, silmə isə installation testinə aiddir.
 
@@ -197,7 +195,7 @@ Test piramidası (19.2) başqa suala cavab verir: kvadrantlar “hansı növ tes
 @kart növbən cüt
 Onlayn mağaza. Hər testi kvadrantı ilə cütlə.
 - Endirim funksiyasının unit testi = Q1
-- Səbət story-sinin qəbul testi = Q2
+- Səbət story-sinin funksional testi = Q2
 - Yeni istifadəçi gözü ilə kəşf = Q3
 - Kampaniya günü üçün yük testi = Q4
 @izah
@@ -213,14 +211,12 @@ Hansı test növlərini hansı sırayla edərsən? Həlli açmazdan əvvəl öz�
 
 @kart yoxla
 Yeni build gəldi. İlk nə edirsən?
-- [x] Smoke test
 - [ ] Regression dəsti
+- [x] Smoke test
 - [ ] Retest
 - [ ] Sanity
 @izah
-Əvvəl build ümumiyyətlə işləyirmi — smoke. Sayt, login, kataloq, səbət sınıqdırsa, dərin testə keçmir, build-i komandaya geri qaytarırsan.
-
-@kart nümunə c6s6
+Əvvəl smoke: build ümumiyyətlə işləyirmi? Sayt, login, kataloq və ya səbət sınıqdırsa, dərin testə keçmir, build-i komandaya qaytarırsan.
 
 @kart növbən düz
 Çatdırılma haqqı səhv hesablanırdı. Baq düzəldildi və yeni build gəldi. Testləri sıraya düz.
@@ -228,6 +224,8 @@ Yeni build gəldi. İlk nə edirsən?
 @artıq UAT: müştəri qəbulu
 @izah
 Əvvəl build-in yararlı olduğunu smoke göstərir. Sonra retest baqın düzəldiyini, sanity dəyişən sahənin yaxın davranışlarını, regression isə təsir edə biləcəyi yerləri yoxlayır.
+
+@kart nümunə c6s6
 
 @kart yadda
 - Əvvəl smoke: build sınıqdırsa, dərin testə keçmə.
