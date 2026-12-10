@@ -1,0 +1,471 @@
+=== c7s1
+@kart öyrən İçini görmədən
+Yanaşma “necə test edirik?” sualına cavab verir: kodu bilərək və ya bilmədən, proqramı işə salaraq və ya salmadan, plana görə və ya kəşf edərək, əllə və ya avtomatik.
+
+**Black box** (qara qutu) — daxili kodu bilmədən, yalnız giriş və çıxışa baxaraq test etməkdir. Sistem qara qutu kimidir: içini görmürsən, yalnız nə verdiyini və nə aldığını görürsən.
+
+@kart öyrən Təsadüfi deyil, sistemli
+Test ideyaları tələblərdən gəlir: tələb sənədi, user story, maketlər. Black box texnikaları: ekvivalent siniflər, sərhəd dəyərləri, qərar cədvəli, vəziyyət keçidləri (Fəsil 8–9).
+
+Black box ən sistemli texnikalara əsaslanır: tələbi təhlil edirsən, sinifləri, sərhədləri, şərtləri və vəziyyətləri ayırırsan. Bu, manual tester-in əsas yanaşmasıdır.
+
+@kart öyrən Güclü və zəif tərəfləri
+- **İstifadəçi baxışı:** istifadəçi də kodu görmür.
+- **Müstəqillik:** tester kodda olmayan, amma tələbdə olan davranışı da tutur.
+- **Erkən başlamaq olar:** test case-lər kod hazır olmamış tələbdən yazılır.
+
+Zəif tərəfi: kodun hansı hissələrinin heç işə düşmədiyini görmək olmur. Ona görə black box və white box bir-birini tamamlayır.
+
+@kart yoxla
+@sual q7-1
+
+@kart nümunə
+
+@kart növbən seç
+Tələb yazılmayıb, kodu da görmürsən. Gözlənilən nəticəni haradan götürə bilərsən?
+- [x] İstifadəçi gözləntisi
+- [ ] Təsadüfi bir rəqəm
+- [x] Köhnə versiya
+- [x] Oxşar məhsul
+- [x] Ümumi qayda: şifrə gizli görünür
+- [ ] Sistemin özünün verdiyi nəticə
+@izah
+Tələb olmayanda tester başqa mənbələrə — oracle-lara — söykənir: köhnə versiya, oxşar məhsul, istifadəçi gözləntisi, ümumi qəbul olunmuş qaydalar. Sistemin nəticəsini özü ilə müqayisə etmək heç nə göstərmir. Qeyri-müəyyən halda isə soruşmaq həmişə daha yaxşıdır.
+
+@kart yadda
+
+=== c7s2
+@kart öyrən Kodun içinə baxaraq
+**White box** (ağ qutu) — test case-ləri proqramın daxili quruluşuna görə seçməkdir: kod, arxitektura, iş axınları, data axınları.
+
+Kod səviyyəsində adətən proqramçılar edir (unit testlər), amma bütün test səviyyələrində işlədilə bilər.
+
+@kart öyrən Statement və branch coverage
+Əsas anlayış **coverage** (əhatə) — testlərin kodun nə qədərini işə salmasıdır:
+
+- **Statement coverage** (operator əhatəsi) — hər icra olunan operator ən azı bir dəfə işə düşübmü?
+- **Branch coverage** (budaq əhatəsi) — hər `if`-in həm “doğru”, həm “yalan” yolu işə düşübmü?
+
+@kart öyrən Bir misalda
+```javascript
+function getShippingCost(total) {
+  if (total >= 50) {
+    return 0;   // 50 AZN və yuxarı: pulsuz
+  }
+  return 3;     // qalan hallarda 3 AZN
+}
+```
+
+Yalnız `getShippingCost(80)` testi olsa, `return 3` heç vaxt işə düşmür: 3 operatordan 2-si işləyir (statement təxminən 67%), budaqların yarısı (branch 50%). `getShippingCost(20)` əlavə edəndə ikisi də 100% olur.
+
+@kart yoxla
+@sual q7-3
+
+@kart nümunə
+
+@kart növbən cüt
+```javascript
+function bonus(total) {
+  let b = 0;
+  if (total > 100) {
+    b = 10;
+  }
+  return b;
+}
+```
+Hər test dəstini nəticəsi ilə cütlə.
+- Yalnız bonus(150) = Statement 100%, branch 50%
+- Yalnız bonus(50) = Statement 75%, branch 50%
+- bonus(150) və bonus(50) = Statement 100%, branch 100%
+@izah
+`bonus(150)` bütün 4 operatoru işə salır, amma `if`-in “yalan” yolu yoxlanmır. `bonus(50)` isə `b = 10`-u buraxır: 3 / 4 = 75%. İkisi birlikdə hər iki yolu işlədir. Buna görə branch coverage statement coverage-dən güclüdür.
+
+@kart yadda
+
+=== c7s3
+@kart öyrən Qismən biliklə
+**Grey box** (boz qutu) — qismən biliklə test etməkdir: kodu bilmirsən, amma sistemin quruluşunu (verilənlər bazası, API) bilirsən.
+
+Misal: UI-də görünməyən xətanı brauzerin Network panelində tapırsan. Müasir manual tester-lərin çoxu əslində grey box işləyir.
+
+@kart öyrən Proqramlaşdırma lazım deyil
+Grey box üçün DevTools-un Network panelini oxumaq və sadə SQL sorğusu yazmaq kifayətdir (Fəsil 13 və 16). Server logları və arxitektura sxemi də kömək edir.
+
+Ekranda “Sifariş qəbul olundu” yazılır, amma bazada sifariş yoxdur — tək UI testi bunu görməzdi.
+
+@kart öyrən Güclü bug report
+Grey box bug report-u güclü edir: “Düymə basılanda POST /api/orders 500 qaytarır, cavab: ‘null reference’.” Proqramçı problemi saatlarla axtarmır.
+
+Grey box defektin harada olduğunu daha dəqiq göstərməyə imkan verir.
+
+@kart yoxla
+@sual q7-4
+
+@kart nümunə
+
+@kart növbən cüt
+Hər sualı cavabın axtarıldığı yerlə cütlə.
+- Düymə hansı API-ni çağırır? = Network paneli
+- Sifariş hansı cədvəldə saxlanıb? = SQL sorğusu
+- Serverdə xətanın səbəbi nədir? = Server logları
+- Hansı xidmətlər bir-biri ilə danışır? = Arxitektura sxemi
+@izah
+Network paneli ekranın hansı API-ni çağırdığını, SQL isə datanın bazada harada saxlandığını göstərir. Serverdəki xətanı loglarda, xidmətlərin əlaqəsini arxitektura sxemində görürsən.
+
+@kart yadda
+
+=== c7s4
+@kart öyrən İşə salmadan və işə salaraq
+- **Statik test** — proqramı işə salmadan yoxlamaq: tələbləri, dizaynı, sənədləri, kodu oxumaq və nəzərdən keçirmək.
+- **Dinamik test** — proqramı işə salaraq yoxlamaq: düymələri basmaq, sorğu göndərmək, avtomatik testləri işə salmaq.
+
+Statik testin əsas üstünlüyü defekti kod yazılmazdan əvvəl tapmasıdır (Prinsip 3). Statik analiz alətləri kodu avtomatik yoxlayır: məsələn, ESLint JavaScript kodunda şübhəli yerləri göstərir.
+
+@kart öyrən Review-un dörd növü
+Statik testin əsas forması **review**-dur (nəzərdən keçirmə):
+
+- **Informal review** — müəyyən proses və yazılı nəticə tələb olunmur.
+- **Walkthrough** — müəllif aparır; əvvəlcədən fərdi oxumaq məcburi deyil.
+- **Technical review** — moderator aparır, iştirakçılar texniki mütəxəssislərdir; məqsəd texniki məsələdə qərar verməkdir.
+- **Inspection** — ən formal növ, tam proses; məqsəd mümkün qədər çox anomaliya tapmaqdır.
+
+@kart yoxla
+Hansı yoxlama statik testdir?
+- [ ] Düyməni iki dəfə tez basmaq
+- [x] Kodu ESLint ilə yoxlamaq
+- [ ] API-yə sorğu göndərmək
+- [ ] Avtomatik testləri işə salmaq
+@izah
+ESLint kodu proqramı işə salmadan yoxlayır — bu, statik analizdir. Qalan üçündə proqram işləyir, yəni test dinamikdir.
+
+@kart nümunə
+
+@kart növbən cüt
+Hər vəziyyəti review növü ilə cütlə.
+- Həmkara “bu test case-ə bir bax” demək = Informal review
+- Analitik tələbləri komandaya oxuyur = Walkthrough
+- Arxitekturanın müzakirəsi = Technical review
+- Tibbi proqramda tələbin rəsmi yoxlanması = Inspection
+@izah
+Həmkarın baxışında proses yoxdur — informal. Analitik öz sənədini oxuyub aparır — walkthrough. Arxitektura texniki qərardır — technical review. Tibbi proqramda tam, rəsmi proses lazımdır — inspection.
+
+@kart yadda
+
+=== c7s5
+@kart öyrən Düzgün və yanlış data
+- **Pozitiv test** — düzgün data ilə: sistem gözlənilən işi görürmü?
+- **Neqativ test** — yanlış data ilə: sistem düzgün reaksiya verirmi? Aydın xəta mesajı çıxırmı, proqram çökmürmü, məlumat qorunurmu?
+
+Neqativ testlər adətən pozitivlərdən çox olur, çünki səhv etməyin yolu çoxdur.
+
+@kart öyrən Düzgün reaksiya nədir?
+1. **Rədd et:** yanlış data qəbul olunmur, bazaya yazılmır.
+2. **Aydın mesaj:** nə səhvdir və necə düzəltmək olar — sahənin yanında.
+3. **Sabitlik:** proqram çökmür, ağ səhifə və ya 500 xətası yoxdur.
+4. **Təhlükəsizlik:** xəta mesajı daxili məlumatı (kod, baza adı) açmır.
+5. **Davamlılıq:** düzgün sahələrdəki data itmir.
+
+@kart öyrən Neqativ ideyalar haradan gəlir?
+Tip (ədəd yerinə hərf), format (@ olmayan email), aralıq (limitdən kiçik və böyük), boşluq (boş sahə), vəziyyət (bloklanmış hesab), vaxt (sessiya bitəndən sonra).
+
+Hər mümkün yanlışlığı yox, hər **invalid sinfi** bir dəfə yoxlamaq lazımdır (Fəsil 8). Neqativ test də tələbdən çıxır: tələb nəyi qəbul edirsə, qalanı rədd olunmalıdır.
+
+@kart yoxla
+Qeydiyyat formasında yaş sahəsinə “abc” yazılır. Hansı nəticə düzgün reaksiyadır?
+- [ ] Ağ səhifə və 500 xətası
+- [ ] Mesajda baza adı və kod sətri görünür
+- [ ] Bütün sahələr təmizlənir
+- [x] Rədd edilir, sahənin yanında aydın mesaj
+@izah
+Yanlış data rədd olunur və istifadəçi nəyin səhv olduğunu sahənin yanında görür. Çökmə, daxili məlumatın açılması və düzgün sahələrdəki datanın itməsi isə ayrıca defektlərdir.
+
+@kart nümunə
+
+@kart növbən seç
+Email sahəsi. Hansılar neqativ testdir?
+- [ ] ali@example.com
+- [x] aliexample.com
+- [x] ali@
+- [x] ali @example.com
+- [ ] ali+test@example.com
+- [x] boş sahə
+@izah
+aliexample.com-da @ yoxdur, ali@-da domen yoxdur, “ali @example.com”-da boşluq var, boş sahə isə ayrıca invalid haldır. ali@example.com və ali+test@example.com düzgün formatlı emaillərdir — pozitiv testdir.
+
+@kart yadda
+
+=== c7s6
+@kart öyrən Kəşf edərək test
+**Exploratory testing** (kəşfiyyat testi) zamanı öyrənmə, test dizaynı və icra eyni vaxtda gedir. Əvvəlcədən yazılmış test case yoxdur: tester sistemi kəşf edərək növbəti addımı seçir.
+
+Ad hoc testdən fərqi var: ad hoc tam plansız və sənədsizdir. Exploratory isə strukturludur: məqsədi (charter), vaxt limiti (timebox) və qeydləri olur.
+
+@kart öyrən Sessiya necə qurulur?
+- **Charter** (missiya): “Səbəti kəşf et, məhsul sayının dəyişdirilməsinə fokuslan, məqsəd — hesablama xətaları.”
+- **Timebox:** 60–90 dəqiqə.
+- **Qeydlər:** nəyi yoxladım, nə tapdım, hansı suallar yarandı.
+- **Sonda:** baqlar, risklər, növbəti sessiya üçün ideyalar və qısa müzakirə (debrief).
+
+Exploratory xüsusən tələblər zəif olanda və vaxt az olanda faydalıdır. Nəticəsi tester-in bilik və təcrübəsindən çox asılıdır.
+
+@kart öyrən Faydalı fikirlər
+Kəşf zamanı bu **faydalı fikirlər** (heuristics) kömək edir:
+
+- **Sıfır, bir, çox:** məhsul sayı 0, 1, 99, 1000.
+- **Başla, dayan, geri qayıt:** prosesi yarıda kəs, “Geri” bas, səhifəni yenilə.
+- **Eyni anda:** düyməni iki dəfə tez bas, iki tabda eyni əməliyyatı et.
+- **Kənar data:** çox uzun mətn, emoji, xüsusi simvollar, Azərbaycan hərfləri.
+
+@kart yoxla
+Tester “sayta bir az klikləyim” deyir və plansız, qeydsiz yoxlayır. Bu nədir?
+- [ ] Exploratory test
+- [ ] Smoke test
+- [x] Ad hoc test
+- [ ] Inspection
+@izah
+Charter, timebox və qeyd yoxdursa, bu, ad hoc testdir. Exploratory-ni “təsadüfi klikləmək” saymaq yanlışdır: onun məqsədi, vaxtı və qeydləri var.
+
+@kart nümunə
+
+@kart növbən cüt
+Hər faydalı fikri öz addımı ilə cütlə.
+- Sıfır, bir, çox = Səbətdə 0, 1 və 50 məhsul
+- Başla, dayan, geri qayıt = Ödənişin ortasında “Geri” bas
+- Eyni anda = “Sifariş et”-i iki dəfə tez bas
+- Kənar data = Ünvana emoji və “ş, ğ” yaz
+@izah
+Sıfır, bir, çox — miqdarın kənarları. Başla, dayan, geri qayıt — yarımçıq proses. Eyni anda — təkrarlanan və paralel əməliyyat. Kənar data — gözlənilməz simvollar.
+
+@kart yadda
+
+=== c7s7
+@kart öyrən İnsan və skript
+| | Manual test | Avtomatik test |
+| --- | --- | --- |
+| Kim icra edir | İnsan | Kod (skript) |
+| Sürət | Yavaş | Sürətli, gecə də işləyə bilər |
+| İlkin xərc | Aşağı | Yüksək |
+| Təkrar xərci | Hər dəfə eyni | Demək olar ki, sıfır |
+
+@kart öyrən Kim nəyi yaxşı edir?
+- **Manual** güclüdür: usability, exploratory, yeni funksiyalar. Zəifdir: yorğunluq, təkrarda diqqətsizlik.
+- **Avtomatik** güclüdür: regression, smoke, çox data, çox brauzer. Zəifdir: yalnız yazılanı yoxlayır, UI dəyişəndə sınır.
+
+Avtomatlaşdırma manual testi əvəz etmir: onu yalnız insanın görə biləcəyi işlərə azad edir.
+
+@kart öyrən Neçə dəfə icra edəcəyik?
+Avtomatik testin ilkin xərci yüksəkdir: kod yazmaq və dəstəkləmək lazımdır. Ona görə əsas sual: “bu testi neçə dəfə icra edəcəyik?”
+
+Bir dəfə icra olunacaq və ya tez dəyişən testi avtomatlaşdırmaq çox vaxt zərərdir.
+
+@kart yoxla
+Menecer deyir: “Regression avtomatlaşdırıldı, manual tester lazım deyil.” Ən düzgün cavab hansıdır?
+- [ ] Düzdür, skript hər şeyi yoxlayır
+- [ ] Düzdür, çünki təkrar xərci demək olar ki, sıfırdır
+- [x] Yox, yeni funksiyaları insan kəşf edir
+- [ ] Yox, skript insandan yavaşdır
+@izah
+Skript yalnız yazılanı yoxlayır. Avtomatlaşdırma manual testi əvəz etmir: insanı yeni funksiyalara və exploratory testə azad edir.
+
+@kart nümunə
+
+@kart növbən seç
+Avtomatlaşdırmanın xərci nələrdən ibarətdir?
+- [x] Test kodunu yazmaq
+- [ ] Hər icrada insanın vaxtı
+- [x] UI dəyişəndə testləri düzəltmək
+- [ ] Təkrarda yorğunluq
+- [x] CI, test mühitləri, test datası
+@izah
+Avtomatlaşdırmanın qiyməti yazmaq, dəstəkləmək və infrastrukturdur. Hər icrada insan vaxtı və yorğunluq isə manual testin xərcidir: avtomatik testin təkrar xərci demək olar ki, sıfırdır.
+
+@kart yadda
+
+=== c7x1
+@kart öyrən Beş addım
+Rəsmi review — məsələn, inspection — bir proses kimi aparılır:
+
+1. **Planlaşdırma** — nə nəzərdən keçiriləcək, məqsəd, çıxış meyarları, iştirakçılar və vaxt.
+2. **Başlanğıc** (review initiation) — iştirakçılar sənədi, rollarını və checklist-i alır.
+3. **Fərdi review** — hər kəs sənədi təkbaşına oxuyur və tapıntıları qeyd edir. Ən çox defekt bu addımda tapılır.
+4. **Müzakirə və analiz** — tapıntılar görüşdə müzakirə olunur.
+5. **Düzəliş və hesabat** — müəllif düzəldir, çıxış meyarı yoxlanır.
+
+@kart öyrən Rollar
+| Rol | Nə edir |
+| --- | --- |
+| Müəllif (author) | Sənədi yazıb, tapıntıları düzəldir |
+| Rəhbər (manager) | Review-a qərar verir, vaxt və adam ayırır |
+| Moderator (facilitator) | Görüşü aparır, hər kəsə söz verir |
+| Qeydiyyatçı (scribe) | Tapıntıları və qərarları yazır |
+| Reviewer | Sənədi oxuyur və defekt axtarır |
+| Review lideri | Review-un bütövlükdə təşkilinə cavabdehdir |
+
+@kart öyrən Sənədi tənqid et, insanı yox
+Uğur amilləri: aydın məqsəd və ölçülə bilən çıxış meyarları; sənədi kiçik hissələrlə nəzərdən keçirmək; hazırlıq üçün vaxt; checklist; rəhbərliyin dəstəyi.
+
+Ən vacibi — **insanı yox, sənədi tənqid etmək**. Review-da tapılan defekt müəllifin “günahı” deyil, komandanın qazancıdır.
+
+@kart yoxla
+@sual q7-11
+
+@kart nümunə
+
+@kart növbən düz
+Rəsmi review-un addımlarını sıraya düz.
+@cavab Planlaşdırma | Başlanğıc | Fərdi review | Müzakirə və analiz | Düzəliş və hesabat
+@artıq Kodun yazılması
+@izah
+Əvvəl plan qurulur, sonra iştirakçılar sənədi və rollarını alır. Hər kəs təkbaşına oxuyur, tapıntılar görüşdə müzakirə olunur, sonda müəllif düzəldir və çıxış meyarı yoxlanır. Kodun yazılması review-un addımı deyil.
+
+@kart yadda
+
+=== c7x2
+@kart öyrən Operatorları say
+**Statement coverage** = işə düşən icra olunan operatorlar / bütün icra olunan operatorlar × 100.
+
+```javascript
+function price(total, vip) {
+  let discount = 0;
+  if (total >= 100) {
+    discount = 10;
+  }
+  if (vip) {
+    discount = discount + 5;
+  }
+  return total - discount;
+}
+```
+
+Operator (statement) sətirlə eyni deyil: `}` sətri icra olunmur. Bu funksiyada 6 operator var: `let`, iki `if`, iki mənimsətmə və `return`.
+
+@kart öyrən Budaqları say
+**Branch coverage** = işə düşən budaqlar / bütün budaqlar × 100. Budaq (branch) idarənin bir yerdən digərinə keçməsidir. Kitabda yalnız şərtli budaqları sayırıq: `if`-in doğru və yalan çıxışları. Burada 2 `if`, yəni 4 budaq var.
+
+| Test | Statement | Branch |
+| --- | --- | --- |
+| `price(150, true)` | 6 / 6 = 100% | 2 / 4 = 50% |
+| `price(50, false)` | 4 / 6 ≈ 67% | 2 / 4 = 50% |
+| Hər ikisi | 100% | 4 / 4 = 100% |
+
+@kart öyrən Qayda və hədd
+**100% branch coverage həmişə 100% statement coverage verir, tərsi isə doğru deyil.** Bütün operatorlar işə düşsə də, `if`-in yalan çıxışı yoxlanmamış qala bilər.
+
+White box-un həddi:
+- koda yazılmamış tələbi tapmır — yoxluq defekti (omission);
+- `a / b` sətri işləyib, amma `b = 0` yoxlanmaya bilər;
+- `>=` əvəzinə `>` yazılsa, iki test yenə 100% verir — bunu BVA tutar.
+
+@kart yoxla
+@sual q7-13
+
+@kart nümunə
+
+@kart növbən cüt
+```javascript
+function price(total, vip) {
+  let discount = 0;
+  if (total >= 100) {
+    discount = 10;
+  }
+  if (vip) {
+    discount = discount + 5;
+  }
+  return total - discount;
+}
+```
+
+Yalnız `price(50, true)` testi var. Hər ölçünü dəyəri ilə cütlə.
+- Bütün operatorlar = 6
+- İşə düşən operatorlar = 5
+- Bütün budaqlar = 4
+- Statement coverage = ≈ 83%
+- Branch coverage = 50%
+@izah
+50 < 100, ona görə `discount = 10` işə düşmür; `vip` doğrudur, ona görə `discount + 5` işləyir. 6 operatordan 5-i: 5 / 6 ≈ 83%. Budaqlardan birinci `if`-in yalan, ikincinin doğru çıxışı işləyir: 2 / 4 = 50%.
+
+@kart yadda
+
+=== c7x3
+@kart öyrən Oxunan hər şeyə baxmaq olar
+Statik test oxunub başa düşülən demək olar hər şeyə tətbiq olunur: tələblər, backlog elementləri, kod, test planı, test case, charter, layihə sənədi, müqavilə, model.
+
+Statik analiz alətinə isə quruluş lazımdır: kod, model və ya formal sintaksisli mətn.
+
+@kart öyrən Statik və dinamik: fərq
+| | Statik | Dinamik |
+| --- | --- | --- |
+| Proqram işə düşür? | Xeyr | Bəli |
+| Nə tapır | Defekti birbaşa | Nasazlığı; defekt sonra analizlə tapılır |
+| Harada | İcra olunmayan sənədlərdə də | Yalnız icra olunan məhsulda |
+| Nəyi ölçür | Məsələn, baxım rahatlığı | Məsələn, performans |
+
+İkisi bir-birini tamamlayır: bəzi defektləri yalnız biri tapa bilər.
+
+@kart öyrən Erkən və tez-tez rəy
+**Erkən və tez-tez rəy** (early and frequent stakeholder feedback): maraqlı tərəflər yalnız sonda qoşulanda məhsul onların istədiyi kimi çıxmaya bilər. Nəticə: bahalı yenidən iş, gecikən tarix, bir-birini günahlandırma.
+
+Misal: Sprint Review-da Product Owner yeni filtri görür: “Kateqoriya üzrə də süzmək lazım idi.” Düzəliş iki gün çəkir. Eyni fikir relizdən sonra gəlsəydi, plan, test və reliz yenidən başlayardı.
+
+@kart yoxla
+Hansı defekti statik test asan tapır?
+- [ ] Uzun işdən sonra yaddaş sızması
+- [x] Təyin olunmamış dəyişən
+- [ ] Yavaş baza sorğusu
+- [ ] İstifadəçi çoxalanda çökmə
+@izah
+Statik test kodu oxuyaraq defekti birbaşa tapır: təyin olunmamış dəyişən buna misaldır. Yaddaş sızması, yavaş sorğu və yük altında çökmə isə kod oxumaqla çətin görünür, proqram işləyəndə üzə çıxır.
+
+@kart nümunə
+
+@kart növbən düz
+Statik və dinamik testin fərqini bir cümlə ilə qur.
+@cavab Statik test | defekti birbaşa tapır, | dinamik test isə | nasazlığı göstərir.
+@artıq nasazlığı birbaşa tapır, | defekti göstərir.
+@izah
+Statik test proqramı işə salmır, ona görə defekti sənəddə və ya kodda birbaşa görür. Dinamik test işləyən məhsulda nasazlığı göstərir, defekt isə sonra analizlə tapılır.
+
+@kart yadda
+
+=== c7s9 Həll olunmuş nümunələr
+@kart öyrən Bilet qiyməti: kod
+Bu funksiya üçün 100% branch coverage verən minimum test dəstini tap. Sonra black box tester kimi dəsti genişləndir.
+
+```javascript
+function getTicketPrice(age) {
+  if (age < 7) {
+    return 0;   // uşaqlar pulsuz
+  } else if (age >= 65) {
+    return 2;   // təqaüdçülər: 2 AZN
+  }
+  return 5;     // böyüklər: 5 AZN
+}
+```
+
+Həlli açmazdan əvvəl özün fikirləş.
+
+@kart yoxla
+100% branch coverage üçün minimum neçə test lazımdır?
+- [ ] 2
+- [x] 3
+- [ ] 4
+- [ ] 6
+@izah
+Kodda 3 yol var: `age < 7` doğrudur; `age < 7` yalandır və `age >= 65` doğrudur; hər ikisi yalandır. Bir test yalnız bir yoldan keçir, ona görə hər yol üçün bir test lazımdır.
+
+@kart nümunə c7s9
+
+@kart növbən variant
+Proqramçı `age >= 65` əvəzinə səhvən `age > 65` yazıb. Hansı test bu defekti tutar?
+- [ ] 30
+- [ ] 64
+- [x] 65
+- [ ] 66
+- [ ] 70
+@izah
+65 yaşda düzgün kod 2 AZN, səhv kod isə 5 AZN qaytarır. 64, 66 və digər dəyərlərdə hər iki versiya eyni nəticə verir. Səhv yalnız sərhəddə görünür.
+
+@kart yadda
+- Minimum branch dəsti: hər yol üçün bir dəyər — 5, 70, 30.
+- Coverage yolları əhatə edir, sərhədlər isə `<` ilə `<=` qarışıqlığını tutur.
+- Neqativ hallar (-1, “abc”, boş) tələbdə yoxdursa, sual ver.
