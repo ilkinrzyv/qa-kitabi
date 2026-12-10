@@ -24,6 +24,7 @@ Interactive Azerbaijani textbook on software QA for a beginner (no programming b
 | Area | Code / data | Note | Tests |
 | --- | --- | --- | --- |
 | Book text, ids, glossary, quizzes, answer key, depth layers, CTFL map, good/bad cards, sorting, interactive diagrams | `book/book.md`, `build/parse_book.py`, `build/*.json`, `build/deep/`, `build/answers/` | notes/content.md | t6 t13–t16 t24 t30 t34 |
+| Lesson mode (Dərs rejimi): lesson files, lesson screen, chapter path, XP | `build/lessons/`, `lm*` | notes/lessons.md | build |
 | Diagrams, step-by-step player, summary sheets | `build/diagrams.py`, `build/svgkit.py`, `build/widgets/`, `dga*`, `vSummary` | notes/diagrams.md | t4 t16 t17 t39 + `diagrams.py` |
 | Reader features: highlights, part colours, skill map, screen words, links to claude.ai, PC layout | `hl*`, `chBanner`, `sk*`, `SW_RULES`, `claudeGate`, `sideRender` | notes/reader.md | t11 t12 t29 t36 t37 t40 |
 | Practice tools: store, release, DevTools, bug hunt, API, SQL, exam, Git, interview, role plays, English, tracer | `build/store.json` … `build/english.json`, `sm* rel* dvt* bh* lab* sql* exam* git* iv* rs* eng* tr*` | notes/practice.md | t18–t23 t25 t26 t28 t32 t35 t38 |

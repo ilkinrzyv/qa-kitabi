@@ -29,4 +29,13 @@
   in `app.js`; reading the answer and the ticks are saved in the answer doc (`v`, `m`). The first press on an empty answer only
   reminds the reader to try. `t30.js`.
 - `build/quiz_*.json` — chapter quizzes.
+- `build/lessons/cNN.txt` — lesson mode (notes/lessons.md): `=== <sid> [title]` = one lesson, keyed by its section id, then
+  cards in order: `@kart öyrən <title>` (Markdown; a line `@xətt <lo> <hi|-> [step]` draws a number line xəta | qəbul | xəta,
+  `@diqqət <text>` a warning box), `@kart yoxla` (question, `- [x]` / `- [ ]` options with one right, `@izah` explanation; or
+  only `@sual q8-5` to reuse a quiz question), `@kart nümunə` (empty = the section's deep `@nümunə`/`@addımlar`; `nümunə c8s7` =
+  that worked-example section, which the lesson then also covers), `@kart növbən seç|düz|cüt|variant` (seç: options, one or more
+  `[x]`; düz: `@cavab a | b | c` in order, `@artıq x | y` distractors; cüt: `- left = right` lines, 3+; all need `@izah`),
+  `@kart yadda` last (empty = deep `@yadda` + `@növbən` as the written task `<sid>m`; or own `- ` bullets, no written task).
+  `parse_book.py` (6b) builds `BOOK.lessons[chId] = {order, ls: {sid: {title, num, secs, cards}}}`; a broken card is an error,
+  5–8 cards is the aim (NOTE otherwise). Expected output: "lessons 7 cards 45".
 - Expected `parse_book.py` output: "deep layers 209 missing 0", "answers 411 missing 0", "errors 0".
