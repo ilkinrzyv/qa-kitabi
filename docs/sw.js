@@ -1,5 +1,5 @@
 /* QA Kitabı — service worker: keeps the whole book on the device so it opens without internet. */
-const VERSION = '2026.12.10-4fc57d3';
+const VERSION = '2026.12.10-e365382';
 const CACHE = 'qa-kitab-' + VERSION;
 const ASSETS = [
  "./",
@@ -42,6 +42,12 @@ const ASSETS = [
  "fonts/literata-latin-700-normal.woff2",
  "fonts/literata-latin-ext-700-italic.woff2",
  "fonts/literata-latin-700-italic.woff2",
+ "fonts/nunito-latin-ext-600-normal.woff2",
+ "fonts/nunito-latin-600-normal.woff2",
+ "fonts/nunito-latin-ext-700-normal.woff2",
+ "fonts/nunito-latin-700-normal.woff2",
+ "fonts/nunito-latin-ext-800-normal.woff2",
+ "fonts/nunito-latin-800-normal.woff2",
  "icons/apple-touch-icon.png",
  "icons/favicon-32.png",
  "icons/icon-192.png",

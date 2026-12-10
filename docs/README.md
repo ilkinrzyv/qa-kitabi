@@ -10,7 +10,7 @@ Claude (müəllim, rol oyunları, “Claude ilə” düymələri) yalnız intern
    Açar yoxdursa, tətbiqdəki Claude düymələri bu versiyanı eyni bölmədə açır və eyni əməliyyatı başladır.
 2. **Öz Anthropic API açarınla** (istəyə görə) — cavablar birbaşa tətbiqin içində gəlir.
 
-Versiya: `2026.12.10-4fc57d3` · cihazda tutduğu yer: təxminən 5,7 MB.
+Versiya: `2026.12.10-e365382` · cihazda tutduğu yer: təxminən 5,8 MB.
 
 ## 1. Saytda yerləşdir (bir dəfə)
 
@@ -80,5 +80,5 @@ göstərir. Məlumatların itmir.
 - `pwa.js` — offline rejim, quraşdırma, Claude API, ixrac və idxal
 - `sw.js` — service worker (offline yaddaş)
 - `manifest.webmanifest`, `icons/` — tətbiqin adı və ikonları
-- `fonts/` — IBM Plex Sans, IBM Plex Mono, Literata (SIL Open Font License 1.1)
+- `fonts/` — IBM Plex Sans, IBM Plex Mono, Literata, Nunito (SIL Open Font License 1.1)
 - `libs/` — marked (MIT), DOMPurify (Apache-2.0 və ya MPL-2.0), sql.js — brauzerdə SQLite (MIT)

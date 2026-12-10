@@ -8,7 +8,8 @@ and a playbook. Reader-facing words stay Azerbaijani; the reader is a QA beginne
 - One stylesheet `build/app.css` (~1600 lines, no framework); markup is HTML strings in `build/app.js` templates (`vHome`,
   `vReader`, `secHTML`, `vPractice`, sheets …). About 200 inline `style="…"` attributes in app.js templates — a redesign should move
   the ones it touches into classes.
-- Fonts (Google Fonts, allowed in the artifact; the PWA caches them): IBM Plex Sans (UI, `--f-ui`), Literata (reading text, `--f-read`),
+- Fonts (Google Fonts, allowed in the artifact; the PWA caches them; a new one goes into `fonts/`, `build_pwa.py`, `build_page.py`
+  and `harness.js`): Nunito (lesson mode), IBM Plex Sans (UI, `--f-ui`), Literata (reading text, `--f-read`),
   IBM Plex Mono (labels, code, kickers, `--f-mono`). Reader font size `--fs` 15–21px from the settings.
 - Tokens on `:root`: `--bg --bg-2 --surface --surface-2 --ink --ink-2 --ink-3 --line --line-2 --accent --accent-ink --accent-soft
   --accent-line`, `--pass/--fail/--warn` (+`-soft`, `-line`), `--code-bg --code-ink`, syntax `--tk-*`, `--grid --shadow --scrim`,
@@ -24,6 +25,11 @@ and a playbook. Reader-facing words stay Azerbaijani; the reader is a QA beginne
 - Components: `.btn` (`.primary .ghost .sm`), `.ibtn`, `.chip` (`.pass .fail .warn .acc`), `.card`, `.tile`, `.meter`, `.seg`,
   `.quizcta`, `.empty`, `.sheet` (`.sheet-head/-body/-foot`), `.toast`, `.selpill` (selection bar), `.prose` (book text), `.sec`
   (a section), `.ch-hero`/`.ch-banner`, `figure.diagram` + `.dga` (player).
+- Lesson mode (`.lm*`, end of app.css; notes/lessons.md): its own tokens `--lm-*` (ground, card, ink, tile line, right, wrong,
+  disabled, flame) on `.lm` and on `body[data-view^="lm"]`, in the same five blocks; accent = the part colour `--pc`; font Nunito
+  600/700/800 (`--f-lm`). The look: a 3px ledge under tiles and the 56px button that a press pushes down. `.lm-sw` ("Kitab |
+  Dərs") also sits on the chapter screen. t41 checks contrast ≥ 4.5 and no overflow on every card. The redesign moves the site to
+  these tokens.
 - Motion: keyframes `rise fade up pulse skpulse hlfl`; `prefers-reduced-motion` turns animation and transitions off globally
   (pseudo-elements need their own rule). Print: `@media print` hides chrome; summary sheets use `.paper` (A4).
 - Accessibility rules already kept: text contrast ≥ 4.5:1 in both themes (t36 checks the part colours), `:focus-visible` outline in

@@ -2,8 +2,8 @@
    Loaded before app.js; app.js finds it as window.QA_PWA. */
 (function () {
 'use strict';
-const VERSION = '2026.12.10-4fc57d3';
-const ASSET_COUNT = 47;
+const VERSION = '2026.12.10-e365382';
+const ASSET_COUNT = 53;
 const CACHE = 'qa-kitab-' + VERSION;
 const ARTIFACT = 'https://claude.ai/artifact/ARfQ7Q2V6TsZ3nBnJdQzLq';
 const API = 'https://api.anthropic.com/v1';

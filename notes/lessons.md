@@ -83,7 +83,30 @@ The user does not review card lists (decided 2026-12-10); one Opus reviewer agen
   needs another card type, use the nearest one and name the need in the PR body. Do not change the parser or app code.
 - `python build/run_checks.py` must print "errors 0" and no `NOTE lesson` lines for the new files.
 
+## How it is built (app.js `lm*`, app.css `.lm*`, t41)
+
+- Data: `BOOK.lessons[ch] = {order, ls: {sid: {title, num, secs, cards}}}` from `parse_book.py` (6b). A chapter without a lesson
+  file simply has no "Kitab | Dərs" switch.
+- Path: view `lmpath` (`vLmPath`, `lmNodes`, hash `#ders-c8`). After the lessons come three nodes made from existing data
+  (`lmVirtual`, ids `<ch>:t` tasks, `<ch>:q` quiz, `<ch>:r` review = the chapter's glossary terms + "Özünü yoxla"). A node opens
+  when the one before it is done; done nodes can be replayed. The whole row is tappable (`.lm-nt::after`).
+- Player: view `lmplay` (`vLmPlay`, `lmPlayHTML`, hash `#ders-c8s3`). `LMS` is the lesson being played, `LMS.cs[i]` the state of
+  card i (in memory); `lmMain()` gives the bottom button's label, `lmGo()` what it does, `lmAct()` the picks. `lmRedraw` redraws in
+  place and moves the focus. Helpers that need a chapter use `lmCh(id)`, never `secCh[id]` (the virtual ids are not sections).
+- A wrong answer shows the right one and the lesson goes on (the mistake is counted). The last card finishes the lesson
+  (`lmFinish`): XP, "Öyrəndim" for its sections, the quiz result in `P().quiz` as on the quiz page.
+- Differences from the canvas: the end button is "Növbəti dərs" ("Yenidən keç" is a row on the card).
+
 ## Progress, XP, streak
+
+As built: the `lm` doc = `{l: {id: {at, miss, done, rep}}, xp, day: {<day number>: XP}, tx: {<task id>: 1}}` (read it with
+`LMD()`, which repairs a broken doc). XP: a lesson +15 the first time, +5 more without mistakes; worked examples +25; each written
+task +10 once; quiz +2 per right answer above the old best; review +10; a replay +5, once a day per lesson. Streak = days in a row
+with XP; today without XP keeps yesterday's count but the flame is out. Shown in the player, on the path and on "İrəliləyiş"
+(`lmProgressHTML`); "İrəliləyişi sıfırla" clears it; export/import carries it.
+
+The original wish:
+
 
 Lesson progress (cards seen, exercises passed), XP (e.g. +15 per lesson, +25 with a worked example — keep it simple and
 documented) and a day streak live next to the existing progress data, show on "İrəliləyiş", and travel with export/import
