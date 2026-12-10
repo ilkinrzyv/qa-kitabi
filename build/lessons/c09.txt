@@ -1,0 +1,377 @@
+=== c9s1
+@kart öyrən Şərtlər birləşəndə
+Fəsil 8-in texnikaları bir sahəni yoxlayır. **Qərar cədvəli** (decision table) isə bir neçə şərtin birləşməsi nəticəni dəyişəndə işlədilir: “Əgər A və B, onda X; əgər A, amma B yox, onda Y.”
+
+Cədvəlin yuxarısında şərtlər (conditions), aşağısında nəticələr (actions) olur. Hər sütun bir qaydadır (rule) və bir test deməkdir.
+
+@kart öyrən Addım-addım
+1. Şərtləri yaz — hər biri Bəli/Xeyr.
+2. Nəticələri yaz.
+3. Kombinasiyaları say: n şərt → 2ⁿ (2 şərt → 4, 3 şərt → 8, 4 şərt → 16).
+4. Hər kombinasiya üçün tələbə görə nəticəni yaz.
+5. Sadələşdir: nəticəyə təsir etməyən şərti “—” (fərqi yoxdur) ilə işarələ və eyni sütunları birləşdir.
+6. Hər sütun üçün bir test case yaz.
+
+@kart öyrən Login: 8 kombinasiya, 4 test
+Şərtlər: qeydiyyatdadır? hesab bloklanıb? şifrə düzgündür? — 2³ = 8 kombinasiya. Amma qeydiyyatda deyilsə, digər iki şərtin fərqi yoxdur. Hesab bloklanıbsa, şifrənin fərqi yoxdur.
+
+| | Q1 | Q2 | Q3 | Q4 |
+| --- | --- | --- | --- | --- |
+| Qeydiyyatda? | X | B | B | B |
+| Bloklanıb? | — | B | X | X |
+| Şifrə düzgün? | — | — | B | X |
+| **Nəticə** | xəta | blok | giriş | xəta |
+
+B — Bəli, X — Xeyr. Xəta: “Email və ya şifrə yanlışdır”, blok: “Hesab bloklanıb”.
+
+@kart yoxla
+@sual q9-3
+
+@kart nümunə
+
+@kart növbən düz
+Qərar cədvəlini qurmağın addımlarını sıraya düz.
+@cavab Şərtləri və nəticələri yaz | Kombinasiyaları say: 2ⁿ | Hər kombinasiyanın nəticəsini yaz | “—” ilə sadələşdir | Hər sütuna bir test yaz
+@artıq Kodun budaqlarını say
+@izah
+Əvvəl şərtlər və nəticələr yazılır, sonra 2ⁿ düsturu ilə heç bir kombinasiyanın unudulmadığı yoxlanır. Hər kombinasiyaya nəticə yazılır, təsir etməyən şərtə “—” qoyulur, eyni sütunlar birləşir və hər sütun bir test olur. Budaqları saymaq white box-un işidir.
+
+@kart yadda
+
+=== c9s2
+@kart öyrən Eyni hərəkət, fərqli nəticə
+**Vəziyyət keçidləri** (State Transition Testing) sistemin davranışı onun hazırkı vəziyyətindən asılı olanda işlədilir: eyni hərəkət müxtəlif vəziyyətlərdə fərqli nəticə verir.
+
+- **Vəziyyət** (state) — sistemin halı: “Daxil olmayıb”, “Bloklanıb”.
+- **Hadisə** (event) — vəziyyəti dəyişən hərəkət: “Səhv şifrə daxil edildi”.
+- **Keçid** (transition) — bir vəziyyətdən digərinə keçmək.
+- **Nəticə** (action) — keçid zamanı baş verən: “Xəta mesajı göstərilir”.
+
+@kart öyrən Vəziyyət cədvəli
+Bank tətbiqində 3 dəfə səhv şifrə yazanda hesab bloklanır. **Vəziyyət cədvəli** (state table) baş verməməli olan keçidləri də göstərir:
+
+| Hazırkı vəziyyət | Düzgün şifrə | Səhv şifrə |
+| --- | --- | --- |
+| Daxil olmayıb (0 səhv) | Daxil olub | 1 səhv cəhd |
+| 1 səhv cəhd | Daxil olub | 2 səhv cəhd |
+| 2 səhv cəhd | Daxil olub | Bloklanıb |
+| Bloklanıb | Bloklanıb qalır, giriş yoxdur | Bloklanıb qalır |
+
+@kart öyrən Nəyi test edirik?
+- Hər keçidi ən azı bir dəfə yoxla.
+- **Etibarsız keçidləri** yoxla — cədvəldə “olmamalı” olan xanaları. Ən çox defekt burada tapılır.
+- Əlavə suallar ver: uğurlu girişdən sonra sayğac sıfırlanırmı? Blok nə vaxt və necə açılır?
+
+Yalnız icazə verilən keçidləri yoxlamaq kifayət deyil: istifadəçinin cəhd edə biləcəyi, amma baş verməməli olan hərəkətlər də yoxlanılır.
+
+@kart yoxla
+@sual q9-4
+
+@kart nümunə
+
+@kart növbən cüt
+Mobil oyunda istifadəçi pauza düyməsini basır, oyun dayanır, musiqi kəsilir. Hər hissəni texnikanın elementi ilə cütlə.
+- “Pauza” = Vəziyyət
+- “Pauza düyməsi basıldı” = Hadisə
+- “Oyun” → “Pauza” = Keçid
+- Musiqi kəsilir = Nəticə
+@izah
+“Pauza” sistemin halıdır — vəziyyət. Düymənin basılması vəziyyəti dəyişən hərəkətdir — hadisə. Bir vəziyyətdən digərinə keçmək keçiddir, keçid zamanı baş verən isə nəticədir.
+
+@kart yadda
+
+=== c9s3
+@kart öyrən Hər cüt ən azı bir dəfə
+**Pairwise** (cüt-cüt test) çoxlu parametr və hər birinin bir neçə dəyəri olanda işlədilir.
+
+İdeya: defektlərin çoxu bir parametrdən və ya iki parametrin birləşməsindən yaranır. Ona görə hər iki parametrin bütün cütlərini əhatə etmək kifayətdir.
+
+@kart öyrən 18 əvəzinə 9 test
+Brauzer (Chrome, Firefox, Edge) × OS (Windows, macOS, Linux) × Dil (AZ, EN) = 3 × 3 × 2 = 18 kombinasiya. Pairwise ilə 9 test kifayətdir:
+
+| # | Brauzer | OS | Dil |
+| --- | --- | --- | --- |
+| 1 | Chrome | Windows | AZ |
+| 2 | Chrome | macOS | EN |
+| 3 | Chrome | Linux | AZ |
+| 4 | Firefox | Windows | EN |
+| 5 | Firefox | macOS | AZ |
+| 6 | Firefox | Linux | EN |
+| 7 | Edge | Windows | AZ |
+| 8 | Edge | macOS | EN |
+| 9 | Edge | Linux | AZ |
+
+Testlərin sayı ən azı ən böyük iki parametrin variantlarının hasili qədərdir: 3 × 3 = 9.
+
+@kart öyrən Pairwise-a kor-koranə güvənmə
+- Kritik kombinasiya (məsələn, ən populyar brauzer, OS və dil birlikdə) cədvəldə yoxdursa, onu əlavə et.
+- Üç parametrin birlikdə yaratdığı defekt pairwise dəstinə düşməyə bilər.
+- Mümkün olmayan cütləri cədvəldən çıxar, yoxsa plan real olmayan testlərlə dolar.
+
+Böyük cədvəllər üçün alətlər var, məsələn, Microsoft-un pulsuz PICT aləti.
+
+@kart yoxla
+Parametrlər: Brauzer (4 variant), Dil (2), Rejim (2: gündüz, gecə). Bütün kombinasiyalar neçədir və pairwise üçün ən azı neçə test lazımdır?
+- [ ] 16 və 4
+- [ ] 8 və 4
+- [ ] 16 və 16
+- [x] 16 və 8
+@izah
+4 × 2 × 2 = 16 kombinasiya. Ən böyük iki parametr 4 × 2 = 8 verir: brauzer × dil cütləri onsuz da 8 dənədir, ona görə 8 testdən az olmaz.
+
+@kart nümunə
+
+@kart növbən seç
+Parametrlər: Rejim (Gündüz, Gecə), Dil (AZ, EN), Ölçü (Kiçik, Böyük). Hələlik 3 test var:
+
+| # | Rejim | Dil | Ölçü |
+| --- | --- | --- | --- |
+| 1 | Gündüz | AZ | Kiçik |
+| 2 | Gündüz | EN | Böyük |
+| 3 | Gecə | AZ | Böyük |
+
+Hansı cütlər hələ əhatə olunmayıb?
+- [x] Gecə + EN
+- [ ] Gündüz + AZ
+- [ ] Gündüz + Böyük
+- [x] EN + Kiçik
+- [ ] AZ + Böyük
+- [x] Gecə + Kiçik
+@izah
+Gündüz + AZ 1-ci, Gündüz + Böyük 2-ci, AZ + Böyük 3-cü testdə var. Qalan üç cütü bir test birdən əhatə edir: Gecə, EN, Kiçik. Beləcə 8 kombinasiya əvəzinə 4 test kifayət edir.
+
+@kart yadda
+
+=== c9s4
+@kart öyrən Təcrübəyə əsaslanan
+**Error guessing** (səhv təxmini) təcrübəyə əsaslanır: tester tipik səhvləri bilir və onları yoxlayır.
+
+Ən effektiv forması **fault attack**-dır: tester əvvəlcədən mümkün səhvlərin siyahısını hazırlayır və hər birini sistemə “hücum” kimi tətbiq edir. Bu, “ağlıma gələni yoxlayıram”dan daha nəticəlidir.
+
+@kart öyrən Siyahı: data
+- Boş sahə, yalnız boşluqlar, əvvəldə və sonda boşluq.
+- Çox uzun mətn (1000+ simvol), emoji, xüsusi simvollar: `<`, `>`, `'`, `"`, `&`, `%`.
+- Azərbaycan hərfləri: ə, ğ, ı, İ, ö, ü, ç, ş — axtarışda, adlarda, sıralamada.
+- 0, mənfi ədəd, çox böyük ədəd, kəsr.
+- Tarixlər: 29 fevral, 31 aprel (belə gün yoxdur), ilin son günü.
+
+@kart öyrən Siyahı: hərəkətlər
+- Düyməni iki dəfə tez basmaq: eyni sifariş iki dəfə yaranırmı?
+- Prosesin ortasında “Geri” düyməsi və ya səhifəni yeniləmək.
+- Sessiyanın vaxtı bitəndən sonra əməliyyat etmək.
+- İnternetin əməliyyatın ortasında kəsilməsi.
+- Eyni hesabla iki cihazdan eyni anda işləmək.
+
+@kart yoxla
+Yeni başlayan tester error guessing edə bilərmi?
+- [ ] Xeyr, bu yalnız təcrübəlilər üçündür
+- [ ] Bəli, amma yalnız avtomatik testlə
+- [x] Bəli, yazılı siyahıdan istifadə edirsə
+- [ ] Xeyr, əvvəl kodu öyrənməlidir
+@izah
+Error guessing yeni başlayan üçün də işləyir — əgər yazılı siyahıdan istifadə edirsə. Təcrübə siyahını zamanla böyüdür: tapılan hər baq onu zənginləşdirir.
+
+@kart nümunə
+
+@kart növbən cüt
+Qeydiyyat forması. Hər test addımını axtardığı səhvlə cütlə.
+- “Qeydiyyat”ı iki dəfə tez bas = Eyni hesab iki dəfə yaranır
+- Ada “Əli İsmayılzadə” yaz = Hərflər “?” kimi görünür
+- Ada yalnız boşluq yaz = Boş ad qəbul olunur
+- Doğum tarixi: 31 aprel = Olmayan tarix qəbul olunur
+@izah
+Hər addım siyahıdakı tipik səhvə hücumdur: iki dəfə basmaq — dublikat, Azərbaycan hərfləri — kodlaşdırma, yalnız boşluq — “boş” yoxlamasının olmaması, 31 aprel — mövcud olmayan tarix.
+
+@kart yadda
+
+=== c9s5
+@kart öyrən Axınlar
+**Use case testing** (istifadə ssenarisi testi). Use case istifadəçinin sistemlə qarşılıqlı əlaqəsini addım-addım təsvir edir:
+
+- **əsas axın** (main flow) — hər şey normal gedəndə;
+- **alternativ axın** — başqa, amma düzgün yol;
+- **istisna** — xəta və ya gözlənilməz vəziyyət.
+
+Hər axın ən azı bir test olur.
+
+@kart öyrən Bankomatdan pul çıxarmaq
+- **Əsas axın:** kartı daxil et → PIN yaz → məbləği seç → pulu və kartı götür.
+- **Alternativ axın:** məbləği əl ilə yaz.
+- **İstisna:** səhv PIN; balans kifayət etmir.
+
+Alternativ axınlar və istisnalar tez-tez unudulur, halbuki defektlərin çoxu orada olur.
+
+@kart öyrən Tam quruluş
+- **Aktor** — kim istifadə edir (müştəri, admin, xarici sistem).
+- **İlkin şərt** — başlamazdan əvvəl nə doğru olmalıdır (kartın aktiv olması).
+- **Son şərt** — uğurlu nəticədən sonra sistemin vəziyyəti (balans azalıb, qəbz verilib).
+
+User story qısadır və “niyə”yə fokuslanır (Fəsil 10); use case isə addımları və alternativləri ətraflı yazır.
+
+@kart yoxla
+Bankomatda pul qurtarıb. Use case-də bu nədir?
+- [ ] Əsas axın
+- [ ] Alternativ axın
+- [x] İstisna
+- [ ] Son şərt
+@izah
+Bu, gözlənilməz vəziyyətdir və istifadəçi pulu ala bilmir — istisna. Alternativ axın isə başqa, amma uğurlu yoldur: məsələn, məbləği əl ilə yazmaq və ya qəbz istəmək.
+
+@kart nümunə
+
+@kart növbən seç
+Use case: “Metro kartının balansını onlayn artırmaq”. Hansılar istisnadır?
+- [ ] Nömrəni yaz, məbləği seç, ödə
+- [x] Metro kartının nömrəsi tapılmır
+- [ ] Məbləği əl ilə yaz
+- [x] Bank kartında pul çatmır
+- [ ] Qəbz istə
+- [x] Metro kartı bloklanıb
+@izah
+Tapılmayan nömrə, çatmayan pul və bloklanmış kart xəta vəziyyətləridir — istisnalar. Məbləği əl ilə yazmaq və qəbz istəmək başqa, amma uğurlu yollardır — alternativ axınlar. “Nömrəni yaz, məbləği seç, ödə” isə əsas axındır.
+
+@kart yadda
+
+=== c9s6
+@kart öyrən Tələbin forması
+| Vəziyyət | Texnika |
+| --- | --- |
+| Bir sahə, dəyər aralığı | EP + BVA (Fəsil 8) |
+| Bir neçə şərt birlikdə nəticəni müəyyən edir | Qərar cədvəli |
+| Davranış sistemin hazırkı halından asılıdır | Vəziyyət keçidləri |
+| Çoxlu parametr və konfiqurasiya | Pairwise |
+| İstifadəçinin addım-addım prosesi | Use case |
+| Hər yerdə, əlavə olaraq | Error guessing |
+
+@kart öyrən Üç ailə
+- **Black box** — testlər tələb olunan davranışa əsaslanır. Kod dəyişsə də, davranış eynidirsə, testlər qalır. Əhatə: siniflər, sərhədlər, sütunlar, keçidlər.
+- **White box** — proqramın daxili quruluşuna əsaslanır. Əhatə: operatorlar, budaqlar.
+- **Təcrübəyə əsaslanan** — tester-in bilik və təcrübəsinə: error guessing, exploratory, checklist. Nəticə tester-dən asılıdır.
+
+Üçüncü ailə ilk ikisinin buraxdığını tapa bilər: onları əvəz etmir, tamamlayır.
+
+@kart öyrən Bir texnika kifayət deyil
+Hər texnika defektlərin bir növünü tutur. Bir funksiyada çox vaxt bir neçə texnika birlikdə işləyir.
+
+Vaxt azdırsa, riskə görə prioritet ver: ən çox defekt verən sahədə ən güclü texnika (məsələn, ödənişdə qərar cədvəli + BVA), az riskli sahədə checklist və qısa exploratory.
+
+Pairwise və use case CTFL v4.0 sillabusunda yoxdur, amma işdə faydalıdır.
+
+@kart yoxla
+@sual q9-13
+
+@kart nümunə
+
+@kart növbən cüt
+Hər tələbi uyğun texnika ilə cütlə.
+- “Məbləğ 10–500 AZN arasında” = EP + BVA
+- “Əgər VIP-dirsə və 100 AZN-dən çox…” = Qərar cədvəli
+- “Abunəlik dayandırılandan sonra…” = Vəziyyət keçidləri
+- “4 brauzer, 3 OS, 2 dil” = Pairwise
+- “Şifrənin bərpası addım-addım” = Use case
+@izah
+“Arasında” dəyər aralığıdır — EP + BVA. “Əgər … və …” şərtlərin birləşməsidir — qərar cədvəli. “… dayandırılandan sonra” vəziyyətdən asılılıqdır — vəziyyət keçidləri. Çoxlu parametr pairwise-a, addım-addım proses use case-ə gedir.
+
+@kart yadda
+
+=== c9x1
+@kart öyrən Qərar cədvəlində əhatə
+Əhatə elementi mümkün kombinasiyası olan sütundur.
+
+**Əhatə** = yoxlanan sütunlar / bütün mümkün sütunlar × 100.
+
+Mümkün olmayan sütunlar sayılmır: yaş eyni anda həm 18-dən kiçik, həm 65-dən böyük ola bilməz. 100% üçün hər sütuna ən azı bir test lazımdır. Misal: login cədvəlində 4 sütun var. Testlər yalnız Q1 və Q3-ü yoxlayırsa, əhatə 2 / 4 = 50%-dir.
+
+@kart öyrən Vəziyyət keçidlərində üç səviyyə
+- **Bütün vəziyyətlər** (all states) — hər vəziyyətə ən azı bir dəfə çatmaq. Ən zəifidir.
+- **Etibarlı keçidlər** (valid transitions, 0-switch) — hər etibarlı keçidi işlətmək. Bütün vəziyyətləri də əhatə edir; ən çox işlədilən budur.
+- **Bütün keçidlər** (all transitions) — etibarlı keçidlər və etibarsız cəhdlər. İlk ikisini də əhatə edir; kritik sistemlər üçün minimum budur.
+
+@kart öyrən Test case keçiddən fərqlidir
+Bir test case bir neçə keçidi ardıcıl keçə bilər, ona görə test case-lərin sayı keçidlərin sayından az olur. Bank girişindəki 6 etibarlı keçidi 4 test case əhatə edir:
+
+| Test case | Keçidlər |
+| --- | --- |
+| TC1 | 0 səhv → Daxil olub |
+| TC2 | 0 → 1 səhv → Daxil olub |
+| TC3 | 0 → 1 → 2 səhv → Daxil olub |
+| TC4 | 0 → 1 → 2 səhv → Bloklanıb |
+
+Etibarsız keçid isə test case-i bitirir: hər test case-də yalnız bir etibarsız keçid yoxlanılır, yoxsa biri digərini gizlədə bilər (defect masking).
+
+@kart yoxla
+@sual q9-11
+
+@kart nümunə
+
+@kart növbən cüt
+Bank girişində 6 etibarlı keçid var: 0 → Daxil, 0 → 1, 1 → Daxil, 1 → 2, 2 → Daxil, 2 → Bloklanıb.
+
+| Test case | Keçidlər |
+| --- | --- |
+| TC1 | 0 → Daxil |
+| TC2 | 0 → 1 → Daxil |
+| TC3 | 0 → 1 → 2 → Daxil |
+| TC4 | 0 → 1 → 2 → Bloklanıb |
+
+Hər dəsti etibarlı keçid əhatəsi ilə cütlə.
+- Yalnız TC1 = 1 / 6 ≈ 17%
+- Yalnız TC4 = 3 / 6 = 50%
+- TC3 + TC4 = 4 / 6 ≈ 67%
+- TC2 + TC3 + TC4 = 5 / 6 ≈ 83%
+@izah
+TC1 bir keçid işlədir. TC4: 0 → 1, 1 → 2, 2 → Bloklanıb — üç keçid. TC3 bunlara 2 → Daxil əlavə edir: 4. TC2 isə 1 → Daxil keçidini gətirir: 5. Yalnız 0 → Daxil qalır — onu TC1 işlədir.
+
+@kart yadda
+
+=== c9s8 Həll olunmuş nümunələr
+@kart öyrən Kuryer xidmətinin qaydaları
+- Sifariş 30 AZN və çoxdursa, çatdırılma pulsuzdur; azdırsa, 3 AZN.
+- Premium üzvlər üçün çatdırılma həmişə pulsuzdur.
+- Təcili çatdırılma seçilibsə, üstünə 5 AZN gəlir (premium üzvlər də daxil olmaqla).
+
+Qərar cədvəlini qur və sadələşdir. Həlli açmazdan əvvəl özün fikirləş.
+
+@kart yoxla
+Bu tələbdə neçə şərt və neçə kombinasiya var?
+- [ ] 2 şərt, 4 kombinasiya
+- [x] 3 şərt, 8 kombinasiya
+- [ ] 3 şərt, 6 kombinasiya
+- [ ] 4 şərt, 16 kombinasiya
+@izah
+Şərtlər: Premium üzvdür? Sifariş ≥ 30 AZN? Təcili çatdırılma? Hər biri Bəli/Xeyr, ona görə 2³ = 8 kombinasiya.
+
+@kart növbən cüt
+Hər sifarişi çatdırılma haqqı ilə cütlə.
+- Premium, 20 AZN, təcili = 5 AZN
+- Premium deyil, 45 AZN, adi = 0 AZN
+- Premium deyil, 29,99 AZN, təcili = 8 AZN
+- Premium deyil, 29,99 AZN, adi = 3 AZN
+@izah
+Premium üçün məbləğin fərqi yoxdur, təcili isə +5 AZN: 0 + 5 = 5. 45 AZN ≥ 30 — pulsuz. 29,99 AZN 30-dan azdır — 3 AZN, təcili ilə 3 + 5 = 8.
+
+@kart nümunə c9s8
+
+@kart öyrən Sifariş statusları
+Onlayn mağazada sifariş statusları: Yaradılıb → Ödənilib → Göndərilib → Çatdırılıb.
+
+Sifariş “Yaradılıb” və “Ödənilib” vəziyyətlərində ləğv edilə bilər, göndərildikdən sonra isə yox. Testləri tap.
+
+@kart növbən seç
+Hansı cəhdlərə sistem icazə verməməlidir?
+- [x] Çatdırılıb → Ləğv et
+- [ ] Ödənilib → Ləğv et
+- [ ] Yaradılıb → Ödənilib
+- [ ] Ödənilib → Göndərilib
+- [x] Göndərilib → Ləğv et
+- [x] Yaradılıb → birbaşa Göndərilib
+@izah
+Göndərildikdən sonra ləğv olmaz — həm “Göndərilib”, həm “Çatdırılıb” vəziyyətində. Ödənişsiz göndərmə də olmaz. “Ödənilib” vəziyyətində isə ləğv etmək olar.
+
+@kart nümunə c9s9
+
+@kart yadda
+- 3 şərt → 2³ = 8 kombinasiya; təsir etməyən şərtə “—” qoyulur, eyni sütunlar birləşir.
+- “≥ 30” şərti sərhəddir: 29,99 və 30,00 dəyərlərini işlət.
+- Vəziyyət keçidlərində etibarsız cəhdləri də test et.
+- Tələbdə nəticə yazılmayıbsa (pul nə vaxt qaytarılır?), soruş.

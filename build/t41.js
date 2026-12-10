@@ -1,7 +1,7 @@
 // t41: lesson mode ("Dərs rejimi") — the player with every card type, resume, the end card, contrast in both themes and
-// no overflow on any card of any lesson at 360px (light) and 390px (dark)
+// no overflow on any card of chapter 8 at 360px (light) and 390px (dark); `node t41.js all` walks every chapter's lessons
 const { setup } = require('./harness');
-const ERRORS = [], out = {};
+const ERRORS = [], out = {}, ALL = process.argv.includes('all');
 const want = (name, ok, got) => { out[name] = ok ? 'ok' : got; if (!ok) ERRORS.push(name + ': ' + JSON.stringify(got)); };
 
 const lessonsOf = page => page.evaluate(() => JSON.parse(document.getElementById('book-data').textContent).lessons);
@@ -25,8 +25,7 @@ async function finishCard(page, k, wrong) {
   } else if (k.x === 'düz') {
     const words = wrong ? k.w.slice().reverse() : k.w;
     for (const w of words) {
-      const t = w.replace(/<[^>]+>/g, '').replace(/&amp;/g, '&');
-      const j = await page.evaluate(t => { const b = [...document.querySelectorAll('.lm-bank button.lm-word')].find(e => e.textContent === t); return b ? b.dataset.j : null; }, t);
+      const j = await page.evaluate(w => { const x = document.createElement('div'); x.innerHTML = w; const b = [...document.querySelectorAll('.lm-bank button.lm-word')].find(e => e.textContent === x.textContent); return b ? b.dataset.j : null; }, w);
       await page.click(`.lm-bank [data-act="lm-w"][data-j="${j}"]`);
     }
     await page.click('.lm-go');
@@ -173,9 +172,10 @@ async function finishCard(page, k, wrong) {
       });
       return res;
     });
-    for (const sid of L.c8.order) {
+    const chs = ALL ? Object.keys(L) : ['c8'];
+    for (const [ch, sid] of chs.flatMap(ch => L[ch].order.map(sid => [ch, sid]))) {
       await start(page, sid, true);
-      for (const k of L.c8.ls[sid].cards) {
+      for (const k of L[ch].ls[sid].cards) {
         let s = await state(page);
         if (s.sw > s.iw) over.push(`${sid} ${s.i} ${s.card}`);
         low.push(...(await contrast()).map(x => `${sid} ${s.i} ${x}`));
@@ -187,7 +187,7 @@ async function finishCard(page, k, wrong) {
       }
     }
     // the path's own nodes (tasks, quiz, review), driven from the screen, and the path itself
-    for (const sid of ['c8:t', 'c8:q', 'c8:r']) {
+    for (const sid of chs.flatMap(ch => [ch + ':t', ch + ':q', ch + ':r'])) {
       await start(page, sid, true);
       for (let guard = 0; guard < 40; guard++) {
         let s = await state(page);
