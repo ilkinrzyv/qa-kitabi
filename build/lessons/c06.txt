@@ -1,0 +1,234 @@
+=== c6s1
+@kart öyrən Nəyi yoxlayırıq?
+**Test növü** (test type) “nəyi yoxlayırıq?” sualına cavab verir. Ən böyük bölgü funksional və qeyri-funksional testdir.
+
+Mobil telefonu düşün. Zəng edə bilirmi, mesaj göndərə bilirmi — bunlar funksionaldır. Batareya nə qədər davam edir, nə qədər tez açılır, düşəndə sınırmı — bunlar qeyri-funksionaldır.
+
+ISTQB dörd növ sayır: funksional, qeyri-funksional, black-box və white-box (son ikisi Fəsil 7-də). Dördü də bütün səviyyələrdə işlədilə bilər.
+
+@kart öyrən Sistem NƏ edir?
+**Funksional test** (functional testing) sistemin NƏ etdiyini yoxlayır: tələbdə yazılan davranış düzgün işləyirmi?
+
+Misallar: login, qeydiyyat, axtarış, səbətə əlavə, ödəniş, filtr, hesabat çıxarmaq. Mənbə: tələblər, user story-lər, acceptance criteria. Pozitiv yollarla yanaşı xəta halları da funksional testə aiddir.
+
+@kart öyrən Düymə basmaq deyil
+Funksional test qaydanı başa düşüb onu sistemli yoxlamaqdır: “10% endirim 99,99 AZN-ə necə tətbiq olunur və yuvarlaqlaşdırma necədir?”
+
+Bəzi funksional davranışlar ekranda görünmür: e-poçtun göndərilməsi, bazaya yazılma, gecə işləyən hesabat skripti. Onları yoxlamaq üçün loglara, bazaya (SQL) və ya API-yə baxmaq lazımdır.
+
+@kart yoxla
+Hansı yoxlama funksional testdir?
+- [ ] Səhifə 2 saniyədən tez açılırmı?
+- [ ] Batareya nə qədər davam edir?
+- [ ] Sistem bir həftədən sonra yavaşlayırmı?
+- [x] Filtr seçilən qiymət aralığını göstərirmi?
+@izah
+Filtr tələbdə yazılan davranışdır — sistemin NƏ etdiyi. Sürət, batareya və uzun müddət işləmə isə sistemin NECƏ işlədiyinə aiddir — qeyri-funksionaldır.
+
+@kart nümunə
+
+@kart növbən seç
+Tələb: “Qeydiyyatdan sonra istifadəçiyə təsdiq məktubu göndərilir.” Hansılar funksional test ideyasıdır?
+- [ ] 1000 istifadəçidə sayt çökmür
+- [x] Məktub düzgün ünvana gedir
+- [ ] Forma 2 saniyədən tez açılır
+- [x] Səhv emaildə aydın xəta çıxır
+- [x] İstifadəçi bazaya yazılır
+@izah
+Məktubun getməsi, xəta halı və bazaya yazılma — hamısı sistemin davranışıdır. Məktubun göndərilməsi və bazaya yazılma ekranda görünmür, amma yenə funksionaldır. Sürət və yükə dözüm isə sistemin NECƏ işlədiyinə baxır — qeyri-funksional testdir.
+
+@kart yadda
+
+=== c6s2
+@kart öyrən Sistem NECƏ işləyir?
+**Qeyri-funksional test** (non-functional testing) sistemin NECƏ işlədiyini yoxlayır: nə qədər sürətli, etibarlı, rahat və təhlükəsiz.
+
+Funksiya işləsə belə, yavaş və ya təhlükəlidirsə, məhsul uğursuz ola bilər. Bu xüsusiyyətlərin çoxu ISO/IEC 25010 keyfiyyət modelindən gəlir.
+
+@kart öyrən Qeyri-funksional növlər (1)
+| Növ | Nəyi yoxlayır |
+| --- | --- |
+| Performance (performans) | Sürət və cavab müddəti |
+| Usability (istifadə rahatlığı) | İstifadə nə qədər asan və aydındır |
+| Security (təhlükəsizlik) | Məlumatların qorunması |
+| Compatibility (uyğunluq) | Brauzer, OS və cihazlarda işləmə |
+
+@kart öyrən Qeyri-funksional növlər (2)
+| Növ | Nəyi yoxlayır |
+| --- | --- |
+| Accessibility (əlçatanlıq) | Məhdudiyyətli insanların istifadə imkanı |
+| Reliability (etibarlılıq) | Uzun müddət nasazlıqsız işləmə |
+| Localization (lokalizasiya) | Dil, tarix və valyuta formatları |
+| Maintainability (baxım rahatlığı) | Kodu dəyişməyin asanlığı |
+| Portability (daşınma rahatlığı) | Başqa mühitə keçirmək |
+
+@kart öyrən Performansın dörd alt növü
+- **Load testing** (yük testi) — gözlənilən yükdə yoxlama: məsələn, eyni anda 1000 istifadəçi.
+- **Stress testing** (stress testi) — limitdən yuxarı yük: sistem nə vaxt və necə sınır, sonra bərpa olunurmu?
+- **Spike testing** (sıçrayış testi) — qəfil yük artımı.
+- **Endurance / Soak testing** (dözümlülük testi) — uzun müddət normal yük.
+
+Bu testlər xüsusi alətlərlə aparılır: JMeter, k6, Gatling.
+
+@kart yoxla
+@sual q6-3
+
+@kart nümunə
+
+@kart növbən cüt
+Hər növü öz yoxlaması ilə cütlə.
+- Usability = Qeydiyyatı köməksiz tamamlaya bilirmi?
+- Security = Başqasının sifarişləri görünürmü?
+- Localization = Azərbaycanca mətn düyməyə sığırmı?
+- Reliability = Bir həftə işləyəndə yavaşlayırmı?
+- Maintainability = Yeni ödəniş üsulu neçə modula toxunur?
+@izah
+Usability — istifadənin asanlığı, security — məlumatların qorunması, localization — dil və formatlar, reliability — uzun müddət nasazlıqsız işləmə, maintainability — kodu dəyişməyin asanlığı.
+
+@kart yadda
+
+=== c6s3
+@kart öyrən Smoke: build yararlıdırmı?
+Proqramda dəyişiklik olanda (yeni build, düzəliş) dörd növ test gündəmə gəlir.
+
+**Smoke test** (smoke testing): yeni build-in əsas funksiyaları işləyirmi, ümumiyyətlə test etməyə dəyərmi? Bu, **geniş, amma dayaz** yoxlamadır: 10–30 dəqiqə. Ad elektronikadan gəlir: yeni cihazı ilk dəfə işə salanda tüstü çıxırsa, daha dərin yoxlamağa ehtiyac yoxdur.
+
+Misal: sayt açılır, login işləyir, kataloq görünür, məhsul səbətə əlavə olunur, ödəniş səhifəsi açılır.
+
+@kart öyrən Sanity: dar və dərin
+**Sanity test** (sanity testing): konkret dəyişiklikdən sonra həmin sahə məntiqli işləyirmi? Bu, **dar, amma dərin** yoxlamadır.
+
+Misal: axtarış filtrinə yeni “Qiymət aralığı” əlavə olunub — filtrin özünü və ona yaxın funksiyaları qısa yoxlayırsan.
+
+Bəzi komandalar bu sözləri fərqli işlədir, ona görə komandanın terminologiyasını öyrən.
+
+@kart öyrən Retest və regression
+- **Retest** (confirmation testing, təkrar yoxlama): düzəldilmiş defekt həqiqətən düzəlibmi? Bug report-dakı eyni addımlar və eyni data ilə yoxlanılır.
+- **Regression testing** (reqressiya testi): dəyişiklik əvvəl işləyən funksiyaları sındırmayıb?
+
+Regression hər dəyişiklikdən sonra təkrarlanır və geniş əhatəlidir — ona görə ən çox avtomatlaşdırılan növdür.
+
+@kart yoxla
+@sual q6-7
+
+@kart nümunə
+
+@kart növbən cüt
+Hər vəziyyəti test növü ilə cütlə.
+- Yeni build: əsas ekranlar açılırmı? = Smoke
+- Yeni “Rəng” filtri dərin yoxlanır = Sanity
+- “Fixed” baq eyni addımlarla = Retest
+- Düzəlişdən sonra ətraf funksiyalar = Regression
+@izah
+Smoke bütün build üçündür, geniş və dayaz. Sanity konkret dəyişiklik üçündür, dar və dərin. Retest bir defektə baxır, regression isə dəyişikliyin əvvəl işləyən funksiyaları sındırmadığını yoxlayır.
+
+@kart yadda
+
+=== c6s4
+@kart öyrən E2E, installation, recovery
+- **End-to-end (E2E) testing** — real istifadəçi ssenarisi uçdan-uca, bütün sistemlər birlikdə.
+- **Installation testing** — quraşdırma, yeniləmə və silmə.
+- **Recovery testing** — sistem nasazlıqdan sonra necə bərpa olunur: server yenidən başlayanda data itirmi?
+
+@kart öyrən Tez-tez lazım olur
+Mobil tətbiqin yeniləməsində data itməsi və ya ödəniş zamanı server çöküşü real həyatda tez-tez baş verir. Installation və recovery testləri məhz bunları tutur.
+
+Recovery sualları biznes üçün belə səslənir: “nə qədər itkiyə dözə bilərik?”
+
+@kart öyrən Daha bir neçə növ
+- **Data miqrasiyası testi** — köhnə sistemdən yenisinə keçəndə məlumatın tam və düzgün köçməsi.
+- **A/B test** — iki versiyanı fərqli istifadəçi qruplarına göstərib hansının daha yaxşı işlədiyini ölçmək. Bu, daha çox biznes eksperimentidir.
+- **Chaos testing** — qəsdən nasazlıq yaratmaq (serveri söndürmək) və sistemin necə dözdüyünü görmək.
+
+@kart yoxla
+Yeni versiyaya yenilənəndən sonra istifadəçinin qeydləri itdi. Bunu hansı test tutmalı idi?
+- [ ] A/B test
+- [ ] Chaos testing
+- [x] Installation testing
+- [ ] Smoke test
+@izah
+Installation testing quraşdırmanı, yeniləməni və silməni yoxlayır: yeniləmədə data itməməlidir.
+
+@kart nümunə
+
+@kart növbən seç
+Hansılar recovery testinin sualıdır?
+- [ ] Hansı dizayn daha çox satır?
+- [x] Server yenidən başlayanda data itirmi?
+- [x] Yarımçıq əməliyyatlar nə olur?
+- [ ] Proqram silinəndə nə qalır?
+- [x] Ehtiyat nüsxədən bərpa nə qədər çəkir?
+@izah
+Recovery sistemin nasazlıqdan sonra necə bərpa olunduğuna baxır: data, bərpa vaxtı, yarımçıq əməliyyatlar. Dizaynların müqayisəsi A/B testdir, silmə isə installation testinə aiddir.
+
+@kart yadda
+
+=== c6x1
+@kart öyrən İki ox, dörd kvadrant
+**Test kvadrantları** (testing quadrants) test növlərini iki ox üzrə qruplaşdırır:
+
+- test **biznesə** yoxsa **texnologiyaya** yönəlib;
+- məqsəd **komandaya kömək etmək** (məhsul qurularkən) yoxsa **məhsulu tənqid etmək** (qurulanı yoxlamaq).
+
+Kvadrantlar Agile komandada heç bir test növünün unudulmadığını yoxlamağa kömək edir.
+
+@kart yoxla
+@sual q6-9
+
+@kart öyrən Q1–Q4
+| Kvadrant | Yönəlib, məqsəd | Nümunələr |
+| --- | --- | --- |
+| Q1 | Texnologiya, kömək | Unit və komponent inteqrasiya testləri |
+| Q2 | Biznes, kömək | Funksional və story testləri, API testləri |
+| Q3 | Biznes, tənqid | Exploratory, usability, UAT |
+| Q4 | Texnologiya, tənqid | Smoke, performans, yük, təhlükəsizlik |
+
+Q1 adətən avtomatikdir, Q3 manualdır, Q4 alətlərlə aparılır.
+
+@kart öyrən Hamısına bax
+Komanda yalnız Q2-də — funksional testlərdə — ilişib qalmamalıdır. Relizə hazırlıqda dörd kvadrantın hamısına baxılır. Kvadrantlar sıra deyil: dördü eyni sprintdə paralel işləyə bilər.
+
+Test piramidası (19.2) başqa suala cavab verir: kvadrantlar “hansı növ testlər?”, piramida isə “hansı səviyyədə və nə qədər?”
+
+@kart nümunə
+
+@kart növbən cüt
+Onlayn mağaza. Hər testi kvadrantı ilə cütlə.
+- Endirim funksiyasının unit testi = Q1
+- Səbət story-sinin funksional testi = Q2
+- Yeni istifadəçi gözü ilə kəşf = Q3
+- Kampaniya günü üçün yük testi = Q4
+@izah
+Unit test texnologiyaya yönəlib və komandaya kömək edir — Q1. Story testi biznesə yönəlib, məhsul qurularkən kömək edir — Q2. Exploratory hazır məhsulu istifadəçi gözü ilə tənqid edir — Q3. Yük testi texnologiyaya yönəlib, məhsulu tənqid edir — Q4.
+
+@kart yadda
+
+=== c6s6 Həll olunmuş nümunələr
+@kart öyrən Promo kod baqı düzəldi
+Onlayn mağazada “Promo kod 10% endirim vermir” baqı düzəldildi və yeni build gəldi.
+
+Hansı test növlərini hansı sırayla edərsən? Həlli açmazdan əvvəl özün fikirləş.
+
+@kart yoxla
+Yeni build gəldi. İlk nə edirsən?
+- [ ] Regression dəsti
+- [x] Smoke test
+- [ ] Retest
+- [ ] Sanity
+@izah
+Əvvəl smoke: build ümumiyyətlə işləyirmi? Sayt, login, kataloq və ya səbət sınıqdırsa, dərin testə keçmir, build-i komandaya qaytarırsan.
+
+@kart növbən düz
+Çatdırılma haqqı səhv hesablanırdı. Baq düzəldildi və yeni build gəldi. Testləri sıraya düz.
+@cavab Smoke: sayt, login, səbət | Retest: bug report-dakı addımlar | Sanity: çatdırılmanın yaxın halları | Regression: cəm, vergi, tarixçə
+@artıq UAT: müştəri qəbulu
+@izah
+Əvvəl build-in yararlı olduğunu smoke göstərir. Sonra retest baqın düzəldiyini, sanity dəyişən sahənin yaxın davranışlarını, regression isə təsir edə biləcəyi yerləri yoxlayır.
+
+@kart nümunə c6s6
+
+@kart yadda
+- Əvvəl smoke: build sınıqdırsa, dərin testə keçmə.
+- Retest — bug report-dakı eyni addımlar və data.
+- Sanity — dəyişən sahənin yaxın davranışları.
+- Regression — dəyişikliyin toxuna biləcəyi yerlər, sonra planlı dəst.

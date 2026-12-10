@@ -1,5 +1,5 @@
 /* QA Kitabı — service worker: keeps the whole book on the device so it opens without internet. */
-const VERSION = '2026.12.10-1875dd5';
+const VERSION = '2026.12.10-8078d32';
 const CACHE = 'qa-kitab-' + VERSION;
 const ASSETS = [
  "./",
