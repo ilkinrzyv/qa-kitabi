@@ -32,5 +32,5 @@
 - Screen-words hint (`SW_RULES`): answers to items that ask for written results (`SW_TASK`) get an offline hint for opinion,
   ability, inference, "-malıdır", description-instead-of-value and bare-negation words; quoted text is skipped. `t12.js`.
 - Store docs (`Store`, `defFor`): one doc per key in localStorage, synced to the artifact db under `data/users/<uid>/<key>`
-  (`progress`, `prefs`, `cards`, `checks`, `chat`, `roleplay`, `iv`, `pw`, `en`, `bh`, `notes-<ch>`, `ans-<ch>`, `hl-<ch>`). A new doc
+  (`progress`, `prefs`, `cards`, `checks`, `chat`, `roleplay`, `iv`, `pw`, `en`, `bh`, `lm`, `notes-<ch>`, `ans-<ch>`, `hl-<ch>`). A new doc
   needs `defFor` and, to travel in export/import, `IMPORT_KEY`.

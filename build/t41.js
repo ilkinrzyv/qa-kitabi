@@ -186,11 +186,112 @@ async function finishCard(page, k, wrong) {
         if (k.t !== 'yadda') await page.click('.lm-go');
       }
     }
+    // the path's own nodes (tasks, quiz, review), driven from the screen, and the path itself
+    for (const sid of ['c8:t', 'c8:q', 'c8:r']) {
+      await start(page, sid, true);
+      for (let guard = 0; guard < 40; guard++) {
+        let s = await state(page);
+        if (s.sw > s.iw) over.push(`${sid} ${s.i} ${s.card}`);
+        low.push(...(await contrast()).map(x => `${sid} ${s.i} ${x}`));
+        if (s.card === 'son') break;
+        if (s.x === 'variant') { await page.click('.lm-opt'); await page.click('.lm-go'); }
+        else if (s.card === 'kart') { await page.click('.lm-go'); }
+        s = await state(page);
+        if (s.sw > s.iw) over.push(`${sid} ${s.i} ${s.card} answered`);
+        low.push(...(await contrast()).map(x => `${sid} ${s.i} answered ${x}`));
+        await page.click('.lm-go');
+      }
+    }
+    await page.evaluate(() => { const b = document.createElement('button'); b.dataset.act = 'lm-path'; b.dataset.ch = 'c8'; document.body.appendChild(b); b.click(); b.remove(); });
+    await page.waitForTimeout(200);
+    if (await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth)) over.push('path');
+    low.push(...(await page.evaluate(() => {
+      const parse = c => { const m = c.match(/rgba?\(([^)]+)\)/); if (m) return m[1].split(',').map(Number); const n = c.match(/color\(srgb ([^)]+)\)/); return n ? n[1].split(' ').map(x => x === '/' ? NaN : +x * 255).filter(x => !isNaN(x)) : null; };
+      const lum = c => { const a = c.slice(0, 3).map(v => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }); return .2126 * a[0] + .7152 * a[1] + .0722 * a[2]; };
+      const bgOf = el => { for (let e = el; e; e = e.parentElement) { const b = parse(getComputedStyle(e).backgroundColor); if (b && (b[3] === undefined || b[3] > .5)) return b; } return [255, 255, 255]; };
+      return [...document.querySelectorAll('.lm-sw button,.lm-pk,.lm-pt,.lm-pc,.lm-pxp,.lm-fire b,.lm-nt,.lm-nn,.lm-tags span,.lm-ncount,.lm-ns,.lm-dot,.lm-go')].map(el => {
+        const fg = parse(getComputedStyle(el).color), bg = bgOf(el), a = lum(fg), b = lum(bg), r = (Math.max(a, b) + .05) / (Math.min(a, b) + .05);
+        return r < 4.5 ? 'path ' + el.className + ' ' + r.toFixed(2) : null;
+      }).filter(Boolean);
+    })));
     const tag = `${w}${dark ? ' dark' : ''}`;
     want(`no overflow ${tag}`, !over.length, over.slice(0, 5));
     want(`contrast ≥ 4.5 ${tag}`, !low.length, [...new Set(low)].slice(0, 8));
     if (errors.length) ERRORS.push(`page errors (${tag}): ` + errors.join(' | '));
     await browser.close();
+  }
+  // ---------- 4. the chapter path: nodes, lock, switch, quiz saved like the quiz page, tasks XP, review cards, streak ----------
+  {
+    const d = new Date(), today = Math.floor((d.getTime() - d.getTimezoneOffset() * 60000) / 86400000);
+    const { browser, page, errors } = await setup({ hash: '#ders-c8', w: 390, h: 844, mobile: true });
+    let r = await page.evaluate(() => ({ view: document.body.dataset.view, nodes: [...document.querySelectorAll('.lm-node')].map(n => n.className.replace('lm-node ', '')), count: document.querySelector('.lm-pc').textContent }));
+    want('path: 10 nodes, the first current, the rest locked', r.view === 'lmpath' && r.nodes.length === 10 && r.nodes[0] === 'cur' && r.nodes.slice(1).every(x => x === 'lock') && r.count === '0 / 10', r);
+    want('path: node titles and tags', await page.evaluate(() => [...document.querySelectorAll('.lm-nt b')].map(b => b.textContent).slice(6).join('|')), 'Həll olunmuş nümunələr|Sənin növbən|Fəsil sınağı|Təkrar');
+    await page.click('.lm-node:nth-child(3) .lm-nt', { force: true }); await page.waitForTimeout(150); // aria-disabled, still tappable
+    want('a locked node explains what comes first', await page.evaluate(() => document.body.dataset.view === 'lmpath' && /Əvvəlcə «Ekvivalent/.test((document.querySelector('.toast') || {}).textContent || '')), 'no toast');
+    await page.click('.lm-ncard .lm-go');
+    want('Başla opens the first lesson', await page.evaluate(() => document.body.dataset.view === 'lmplay' && document.querySelector('.lm-kick').textContent.includes('8.1')), 'not 8.1');
+    await page.click('.lm-go');
+    await page.click('.lm-x'); await page.waitForTimeout(200);
+    r = await page.evaluate(() => ({ view: document.body.dataset.view, card: (document.querySelector('.lm-ncount') || {}).textContent, btn: (document.querySelector('.lm-ncard .lm-go') || {}).textContent }));
+    want('close goes back to the path, which shows 1 / 6 kart and Davam et', r.view === 'lmpath' && r.card === '1 / 6 kart' && r.btn === 'Davam et', r);
+    await page.click('.lm-sw [data-act="open-ch"]'); await page.waitForTimeout(200);
+    want('Kitab opens the reader, which has the same switch', await page.evaluate(() => document.body.dataset.view === 'reader' && !!document.querySelector('.ch-hero .lm-sw [aria-pressed="true"][data-act="open-ch"]')), 'no switch');
+    await page.click('.ch-hero .lm-sw [data-act="lm-path"]'); await page.waitForTimeout(200);
+    want('Dərs goes back to the path', await page.evaluate(() => document.body.dataset.view), 'lmpath');
+    // tasks: one answer → +10 XP once
+    await start(page, 'c8:t');
+    await page.fill('.lm-task-a textarea', 'Siniflər: 3–15 simvol, 2 simvoldan qısa, 15-dən uzun. BVA: 2, 3, 15, 16.');
+    await page.waitForTimeout(800);
+    for (let i = 0; i < 4; i++) await page.click('.lm-go');
+    r = await page.evaluate(() => ({ xp: document.querySelector('.lm-xp').textContent.trim(), chip: document.querySelector('.lm-chip').textContent.trim(), tx: JSON.parse(localStorage.getItem('qa-kitab:v1:lm')).tx }));
+    want('tasks: +10 XP for one answer, 1 / 4', r.xp === '+10 XP' && r.chip === '1 / 4 cavab' && Object.keys(r.tx).length === 1, r);
+    want('tasks not all answered: the section is not marked done', await page.evaluate(() => !JSON.parse(localStorage.getItem('qa-kitab:v1:progress')).learned.c8s9), 'marked');
+    want('the streak shows 1 lit day', await page.evaluate(() => document.querySelector('.lm-fire.lit b').textContent), '1');
+    // quiz: all right but the first → 12 / 13, +24 XP, saved for the reader's quiz chip
+    await start(page, 'c8:q'); await page.click('.lm-opt'); await page.click('.lm-go'); await page.click('.lm-go'); await page.click('.lm-x'); await page.waitForTimeout(150);
+    const Q = await page.evaluate(() => JSON.parse(document.getElementById('book-data').textContent).quizzes['8']);
+    await start(page, 'c8:q');
+    want('a quiz that was left starts over', (await state(page)).i === 1, await state(page));
+    for (let i = 0; i < Q.length; i++) {
+      const j = i === 0 ? (Q[i].a + 1) % 4 : Q[i].a;
+      await page.click(`.lm-opt[data-j="${j}"]`); await page.click('.lm-go'); await page.click('.lm-go');
+    }
+    r = await page.evaluate(() => ({ xp: document.querySelector('.lm-xp').textContent.trim(), chip: document.querySelector('.lm-chip').textContent.trim(), q: JSON.parse(localStorage.getItem('qa-kitab:v1:progress')).quiz['8'] }));
+    want('quiz: 12 / 13, +24 XP, saved like the quiz page', r.xp === '+24 XP' && r.chip === '12 / 13 düzgün' && r.q.best === 12 && r.q.n === 13 && r.q.wrong.length === 1 && r.q.wrong[0] === 'q8-1', r);
+    // review: terms move into the cards doc, "Bilmirdim" counts as not known
+    await start(page, 'c8:r');
+    let n = 0;
+    for (let guard = 0; guard < 20; guard++) {
+      const s = await state(page); if (s.card === 'son') break;
+      await page.click('.lm-go'); // Cavabı göstər
+      if (n++ === 0) await page.click('[data-act="lm-know"]'); else await page.click('.lm-go');
+    }
+    r = await page.evaluate(() => ({ chip: document.querySelector('.lm-chip').textContent.trim(), xp: document.querySelector('.lm-xp').textContent.trim(), cards: Object.keys(JSON.parse(localStorage.getItem('qa-kitab:v1:cards')).c).length }));
+    want('review: 7 cards, 6 known, +10 XP, 3 terms in the cards doc', r.chip === '6 / 7 bilirdin' && r.xp === '+10 XP' && r.cards === 3, r);
+    await page.click('.lm-go'); await page.waitForTimeout(200);
+    r = await page.evaluate(() => ({ view: document.body.dataset.view, score: (document.querySelector('.lm-ns') || {}).textContent, xp: document.querySelector('.lm-pxp').textContent, done: document.querySelectorAll('.lm-node.done').length }));
+    want('back on the path: quiz score shown, XP total, three nodes done', r.view === 'lmpath' && r.score === '12/13' && r.xp === '44 XP' && r.done === 3, r);
+    const dayXp = await page.evaluate(t => JSON.parse(localStorage.getItem('qa-kitab:v1:lm')).day[t], today);
+    want('day log: 44 XP today', dayXp === 44, dayXp);
+    // the progress page shows XP, streak and path nodes; the reset clears them
+    await page.click('[data-act="tab"][data-tab="progress"]'); await page.waitForTimeout(200);
+    r = await page.evaluate(() => [...document.querySelectorAll('.lm-prog .vl')].map(e => e.textContent.trim()).join('|') + '|' + document.querySelector('.lm-prog .quizcta b').textContent);
+    want('progress page: 44 XP, 1 day, go on', r === '44 XP|1 gün|Dərslərə davam et', r);
+    await page.click('[data-act="reset-ask"]'); await page.click('[data-act="confirm-ok"]'); await page.waitForTimeout(300);
+    r = await page.evaluate(() => ({ lm: JSON.parse(localStorage.getItem('qa-kitab:v1:lm')), vl: document.querySelector('.lm-prog .vl').textContent.trim() }));
+    want('reset clears the lessons', r.vl === '0 XP' && r.lm.xp === 0 && !Object.keys(r.lm.l).length && !Object.keys(r.lm.day).length, r);
+    if (errors.length) ERRORS.push('page errors (4): ' + errors.join(' | '));
+    await browser.close();
+    // the streak: yesterday and the day before count but the flame is out; a gap ends it; a broken doc does not break the path
+    for (const [name, lm, n, lit] of [['two days, none today', { l: {}, xp: 30, day: { [today - 1]: 15, [today - 2]: 15 } }, '2', false],
+      ['a gap', { l: {}, xp: 30, day: { [today - 2]: 15, [today - 3]: 15 } }, '0', false], ['a broken doc', { l: null, xp: 'x', day: [] }, '0', false]]) {
+      const b = await setup({ hash: '#ders-c8', w: 390, h: 844, mobile: true, initDB: { 'data/users/u_test123/lm': Object.assign({ _ts: Date.now() }, lm) } });
+      await b.page.waitForTimeout(400);
+      const f = await b.page.evaluate(() => ({ n: (document.querySelector('.lm-fire b') || {}).textContent, lit: !!document.querySelector('.lm-fire.lit'), nodes: document.querySelectorAll('.lm-node').length }));
+      want('streak: ' + name, f.n === n && f.lit === lit && f.nodes === 10 && !b.errors.length, { f, e: b.errors });
+      await b.browser.close();
+    }
   }
   console.log(JSON.stringify(out, null, 1));
   console.log('ERRORS', JSON.stringify(ERRORS));

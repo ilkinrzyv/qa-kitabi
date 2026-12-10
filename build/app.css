@@ -1626,12 +1626,14 @@ html:root[data-app-theme="dark"] :is(.lm,body[data-view^="lm"]){
   --lm-bg:#121329;--lm-card:#1C1D3B;--lm-card-sh:#0A0B1D;--lm-ink:#EEEDFF;--lm-ink-2:#C9CAEB;--lm-mut:#A3A5CC;--lm-tl:#363863;
   --lm-ok-bg:#12321F;--lm-ok:#4ED38B;--lm-ok-ink:#A7EEC6;--lm-no-bg:#3B1E10;--lm-no:#FF8A4C;--lm-no-ink:#FFC9AA;--lm-dim:#9799C2;
   --lm-dis-bg:#2A2B4E;--lm-dis:#A09ED0;--lm-fl:#FB923C;--lm-fl-n:#FDBA74;--lm-on-acc:#17163A}
-.lm{--f-lm:"Nunito",var(--f-ui);--lm-acc:var(--pc,var(--accent));
+/* inside a lesson the app's own parts (buttons, answer boxes, the answer key) take the lesson's colours and font too */
+.lm{--f-lm:"Nunito",var(--f-ui);--lm-acc:var(--pc);--accent:var(--lm-acc);--accent-ink:var(--lm-on-acc);--accent-soft:var(--lm-acc-soft);--accent-line:var(--lm-acc-line);
+  --surface:var(--lm-card);--surface-2:var(--lm-bg);--bg-2:var(--lm-bg);--line:var(--lm-tl);--line-2:var(--lm-tl);--ink:var(--lm-ink);--ink-2:var(--lm-ink-2);--ink-3:var(--lm-mut);
   --lm-acc-soft:color-mix(in srgb,var(--lm-acc) 13%,var(--lm-card));--lm-acc-line:color-mix(in srgb,var(--lm-acc) 60%,var(--lm-card));
   font-family:var(--f-lm);font-weight:600;color:var(--lm-ink)}
 body[data-view^="lm"],body[data-view^="lm"]::before{background:var(--lm-bg)}
 body[data-view="lmplay"] #topbar,body[data-view="lmplay"] #tabbar{display:none}
-body[data-view="lmplay"] #view{max-width:640px;padding-bottom:0}
+body[data-view="lmplay"] #view{max-width:640px;padding-top:0;padding-bottom:0}
 .lm button{font-family:inherit}
 .lm :focus-visible{outline:3px solid var(--lm-acc);outline-offset:3px;border-radius:12px}
 .lm-play{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px)}
@@ -1669,6 +1671,8 @@ body[data-view="lmplay"] #view{max-width:640px;padding-bottom:0}
   background:var(--lm-card);border:2px solid var(--lm-tl);box-shadow:0 3px 0 var(--lm-tl);color:var(--lm-ink);font-weight:700;font-size:16.5px;line-height:1.3;
   transition:transform .08s,box-shadow .08s,background .15s,border-color .15s}
 .lm-opt:active:not(:disabled),.lm-tile:active:not(:disabled),.lm-word:active:not(:disabled),.lm-pair:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px 0 var(--lm-tl)}
+:is(.lm-opt,.lm-tile,.lm-word,.lm-pair){min-width:0;overflow-wrap:anywhere}
+:is(.lm-opt,.lm-tile,.lm-word,.lm-pair,.lm-fc-b) code{font-family:var(--f-mono);font-size:.86em;font-weight:500}
 .lm-opts{display:flex;flex-direction:column;gap:12px;margin-top:16px}
 .lm-opt{justify-content:flex-start;text-align:left}
 .lm-grid{display:grid;grid-template-columns:repeat(var(--cols,3),minmax(0,1fr));gap:12px}
@@ -1745,6 +1749,7 @@ button.lm-row,.lm-row>summary{display:flex;align-items:center;gap:12px;min-heigh
 .lm-row[open] .chev{transform:rotate(90deg)}
 .lm-try-b{padding:0 14px 14px}
 .lm-try-b .field{margin-top:10px}
+.lm .field{font-family:var(--f-lm);font-weight:600;font-size:16px;border-radius:14px}
 /* bottom: feedback panel + the one big button */
 .lm-foot{position:sticky;bottom:0;z-index:5;margin:auto calc(-1 * var(--gut-r)) 0 calc(-1 * var(--gut));padding:10px var(--gut-r) calc(12px + env(safe-area-inset-bottom,0px)) var(--gut);background:var(--lm-bg)}
 .lm-fb:empty{display:none}
@@ -1760,6 +1765,64 @@ button.lm-row,.lm-row>summary{display:flex;align-items:center;gap:12px;min-heigh
   box-shadow:0 4px 0 color-mix(in srgb,var(--lm-acc) 62%,#000);transition:transform .08s,box-shadow .08s}
 .lm-go:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 color-mix(in srgb,var(--lm-acc) 62%,#000)}
 .lm-go:disabled{background:var(--lm-dis-bg);color:var(--lm-dis);box-shadow:none}
+/* lesson mode: "Kitab | Dərs" switch (also on the chapter screen, outside .lm), streak, chapter path, flash cards, end texts */
+.lm-sw{display:inline-flex;gap:4px;padding:4px;border-radius:14px;background:var(--bg-2);border:1px solid var(--line);margin:10px 0 6px}
+.lm-sw button{display:inline-flex;align-items:center;gap:7px;height:40px;padding:0 16px;border-radius:10px;font-weight:600;font-size:15px;color:var(--ink-2)}
+.lm-sw button svg.i{width:18px;height:18px}
+.lm-sw button[aria-pressed="true"]{background:var(--surface);color:var(--pc,var(--accent));box-shadow:var(--shadow)}
+.lm .lm-sw{background:var(--lm-card);border:2px solid var(--lm-tl);margin:4px 0 14px}
+.lm .lm-sw button{font-weight:800;color:var(--lm-mut)}
+.lm .lm-sw button[aria-pressed="true"]{background:var(--lm-acc-soft);color:var(--lm-acc);box-shadow:none}
+body[data-view="lmpath"] .topbar{background:var(--lm-bg)}
+.lm-fire{display:inline-flex;align-items:center;gap:4px;height:34px;padding:0 10px 0 8px;border-radius:999px;font-weight:800;font-size:16px;color:var(--lm-mut);flex:none}
+.lm-fire svg.i{width:22px;height:22px;color:var(--lm-dim)}
+.lm-fire.lit svg.i{color:var(--lm-fl);fill:var(--lm-fl)}
+.lm-fire.lit b{color:var(--lm-fl-n)}
+.lm-ph{margin:0 0 6px}
+.lm-pk{font-size:14px;font-weight:800;color:var(--lm-acc)}
+.lm-pt{margin:2px 0 12px;font-size:26px;line-height:1.2;font-weight:800;letter-spacing:-.01em}
+.lm-pm{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.lm-meter{flex:1;min-width:120px;height:12px;border-radius:6px;background:var(--lm-tl);overflow:hidden}
+.lm-meter i{display:block;height:100%;border-radius:6px;background:var(--lm-acc)}
+.lm-pc{font-size:16px;font-weight:800;font-variant-numeric:tabular-nums}
+.lm-pxp{font-size:15px;font-weight:800;color:var(--lm-acc)}
+.lm-nodes{list-style:none;margin:24px 0 0;padding:0 0 12px;position:relative}
+.lm-nodes::before{content:"";position:absolute;left:26px;top:28px;bottom:44px;width:4px;border-radius:2px;background:var(--lm-tl)}
+.lm-node{position:relative;display:grid;grid-template-columns:56px minmax(0,1fr);gap:14px;padding:0 0 18px}
+.lm-dot{position:relative;z-index:1;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;background:var(--lm-card);border:3px solid var(--lm-tl);color:var(--lm-mut);font-weight:800;font-size:19px}
+.lm-dot svg.i{width:24px;height:24px;stroke-width:2.2}
+.lm-node.done .lm-dot{background:var(--lm-acc);border-color:var(--lm-acc);color:var(--lm-on-acc);box-shadow:0 3px 0 color-mix(in srgb,var(--lm-acc) 62%,#000)}
+.lm-node.done .lm-dot svg.i{stroke-width:3}
+.lm-node.cur .lm-dot{border-color:var(--lm-acc);color:var(--lm-acc);box-shadow:0 0 0 6px var(--lm-acc-soft)}
+.lm-node.open .lm-dot{border-color:var(--lm-acc-line);color:var(--lm-acc)}
+.lm-node.lock .lm-dot{background:var(--lm-bg);color:var(--lm-dim)}
+.lm-nb{min-width:0;padding-top:4px;min-height:56px}
+/* the title button covers its whole row, so a tap on the circle or the tags opens the lesson too */
+.lm-nt::after{content:"";position:absolute;inset:0;z-index:2}
+.lm-nt{display:flex;align-items:baseline;gap:8px;padding:4px 0;text-align:left;font-size:17px;line-height:1.3;color:var(--lm-ink)}
+.lm-nt b{font-weight:800}
+.lm-nn{font-weight:800;color:var(--lm-acc);font-variant-numeric:tabular-nums}
+.lm-nn:empty{display:none}
+.lm-ns{padding:1px 9px;border-radius:999px;background:var(--lm-ok-bg);color:var(--lm-ok-ink);font-size:13.5px;font-weight:800}
+.lm-node.lock :is(.lm-nt,.lm-nn,.lm-tags){color:var(--lm-dim)}
+.lm-tags{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13.5px;font-weight:700;color:var(--lm-mut)}
+.lm-node.cur .lm-tags{gap:6px}
+.lm-node.cur .lm-tags span{padding:3px 10px;border-radius:999px;background:var(--lm-acc-soft);color:var(--lm-acc);font-weight:800}
+.lm-ncard{position:relative;z-index:3;margin-top:12px;padding:14px;border-radius:18px;background:var(--lm-card);box-shadow:0 2px 0 var(--lm-card-sh);display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px 12px}
+.lm-nbar{height:10px;border-radius:5px;background:var(--lm-tl);overflow:hidden}
+.lm-nbar i{display:block;height:100%;background:var(--lm-acc);border-radius:5px}
+.lm-ncount{font-size:14px;font-weight:800;color:var(--lm-mut);font-variant-numeric:tabular-nums}
+.lm-ncard .lm-go{grid-column:1/-1;height:52px;font-size:17px}
+/* flash cards and written tasks inside the player */
+.lm-fc-k{margin:0 0 8px;font-size:14px;font-weight:800;color:var(--lm-acc)}
+.lm-fc-t{display:flex;flex-direction:column;gap:6px}
+.lm-fc-t b{font-size:26px;line-height:1.2}
+.lm-fc-t span{font-size:18px;font-weight:700;color:var(--lm-ink-2)}
+.lm .lm-fc-q{font-size:20px;line-height:1.4;font-weight:800;color:var(--lm-ink)}
+.lm-fc-b{margin-top:16px;padding:14px 16px;border-radius:16px;background:var(--lm-bg);border:1.5px solid var(--lm-tl)}
+.lm .lm-fc-say{font-size:15px}
+.lm-task-a{margin-top:6px}
+.lm-sum{margin:14px 0 0;text-align:center;font-size:16px;line-height:1.5;color:var(--lm-ink-2)}
 @media (max-width:379px){.lm-h{font-size:22px}.lm-grid{gap:9px}.lm-tile{font-size:16.5px;padding:8px}.lm-pair{font-size:14px}}
 @media (prefers-reduced-motion:reduce){.lm-pair.no{animation:none}}
 @media screen and (min-width:1024px){body[data-view="lmplay"]{padding-left:0}}

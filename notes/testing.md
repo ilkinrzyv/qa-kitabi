@@ -27,7 +27,7 @@ cards · t14 interview lines · t15 sorting · t16 interactive diagrams · t17 s
 reports · t21 API · t22 SQL · t23 mock exam · t24 CTFL map and own section ids · t25 release · t26 DevTools · t27 Playwright tasks ·
 t28 Git · t29 PC layout · t30 answer key · t31 Playwright framework · t32 interview and role plays · t33 Playwright edge cases ·
 t34 work process topics, coverage widget · t35 English · t36 part colours · t37 skill map · t38 bug hunt · t39 step-by-step diagrams ·
-t40 highlights · tp1–tp4 PWA (notes/pwa.md).
+t40 highlights · t41 lesson mode · tp1–tp4 PWA (notes/pwa.md).
 
 ## Lessons
 
