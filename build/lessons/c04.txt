@@ -1,0 +1,364 @@
+=== c4s1
+@kart öyrən Testin öz yolu
+**STLC** (Software Testing Life Cycle — testin həyat dövrü) test işinin ardıcıl mərhələləridir: tələbləri təhlil etməkdən yekun hesabata qədər.
+
+SDLC bütün məhsulun yoludur, STLC isə onun içində test işinin yolu.
+
+@kart yoxla
+@sual q4-1
+
+@kart öyrən Altı mərhələ
+1. **Tələblərin analizi** (Requirement Analysis) — nəyi test edəcəyik? Tələblər oxunur, suallar verilir.
+2. **Test planlaşdırması** (Test Planning) — necə, kim, nə vaxt və nə ilə test edəcəyik? Adətən QA lead hazırlayır.
+3. **Test dizaynı** (Test Case Development) — test case, checklist və test data hazırlanır.
+4. **Test mühitinin hazırlanması** (Test Environment Setup) — server, build, brauzerlər, cihazlar, test hesabları.
+5. **Testin icrası** (Test Execution) — test case-lər icra olunur, defektlər yazılır, düzəlişlər yoxlanılır.
+6. **Testin bağlanması** (Test Closure) — yekun hesabat, metriklər və alınan dərslər.
+
+@kart nümunə
+
+@kart növbən seç
+Test planlaşdırmasında nə müəyyənləşir? Hamısını seç.
+- [x] Scope (nə test olunur)
+- [x] Yanaşma
+- [ ] Bug report-lar
+- [x] Cədvəl
+- [x] Risklər
+- [ ] Yekun metriklər
+@izah
+Plan “necə, kim, nə vaxt və nə ilə?” suallarına cavab verir: scope, yanaşma, resurslar, cədvəl və risklər. Bug report-lar icrada, yekun metriklər isə bağlanışda yaranır.
+
+@kart yadda
+
+=== c4s2
+@kart öyrən Başlamaq və bitirmək
+**Giriş meyarı** (entry criteria) — mərhələyə başlamaq üçün nəyin hazır olması lazımdır. **Çıxış meyarı** (exit criteria) — mərhələ nə vaxt bitmiş sayılır.
+
+Təyyarə uçuşunu düşün. Giriş: yanacaq doldurulub, sərnişinlər oturub, qapılar bağlanıb. Çıxış: təyyarə dayanıb, mühərriklər söndürülüb.
+
+@kart öyrən Ölçülə bilən meyar
+Test icrası üçün çıxış meyarı misalı:
+- planlaşdırılmış test case-lərin 100%-i icra olunub;
+- test case-lərin ən azı 95%-i keçib;
+- açıq Blocker və Critical defekt yoxdur;
+- açıq Major defektlər üçün Product Owner-in razılığı var.
+@diqqət “Bütün baqlar düzəldilib” real çıxış meyarı deyil — Prinsip 1 və 2-ni xatırla. Meyarlar ölçülə bilən olmalıdır.
+
+@kart yoxla
+@sual q4-15
+
+@kart öyrən Qərarı kim verir?
+Vaxtın və ya büdcənin bitməsi də çıxış səbəbi ola bilər, amma yalnız maraqlı tərəflər riski görüb qəbul edəndə. Tester faktı və riski göstərir, qərarı məsul şəxs verir.
+
+Agile-da çıxış meyarına çox vaxt **Definition of Done**, story-nin giriş meyarına isə **Definition of Ready** deyilir.
+
+@kart nümunə
+
+@kart növbən seç
+Çıxış meyarları: 100% icra, ən azı 95% keçid, açıq Blocker/Critical yoxdur. Fakt: 120 test case-dən 120-si icra olunub, 113-ü keçib, 1 açıq Major defekt var. Hansı meyarlar ödənib?
+- [x] 100% icra olunub
+- [ ] Ən azı 95%-i keçib
+- [x] Açıq Blocker/Critical yoxdur
+@izah
+120 / 120 = 100% — icra meyarı ödənib. 113 / 120 ≈ 94,2% — 95%-dən azdır, bu meyar ödənməyib. Açıq defekt Major-dur, Blocker və ya Critical deyil — üçüncü meyar ödənib.
+
+@kart yadda
+
+=== c4s3
+@kart öyrən Dörd status
+- **Passed** (keçdi) — faktiki nəticə gözlənilənə uyğundur.
+- **Failed** (düşdü) — faktiki nəticə gözləniləndən fərqlidir: defekt var.
+- **Blocked** (bloklanıb) — testi icra etmək mümkün deyil, başqa problem mane olur.
+- **Skipped / Not run** (icra olunmayıb) — qəsdən buraxılıb və ya hələ növbəsi çatmayıb.
+
+@kart yoxla
+@sual q4-4
+
+@kart öyrən Blocked Failed deyil
+Statuslar metriklərə çevrilir. Blocked testi Failed yazsan, defekt sayı süni şəkildə artır və proqramçılar mövcud olmayan defekti axtarır. Failed testi Passed yazsan isə risk gizlənir.
+
+Hər Failed testin yanında bug report linki olur. Blocked testlərin yanında isə bloklayan problemin linki qeyd olunur.
+
+@kart nümunə
+
+@kart növbən cüt
+Hər nəticəni statusu ilə cütlə.
+- Düzgün şifrə ilə giriş olur = Passed
+- Düzgün şifrə ilə xəta çıxır = Failed
+- Test hesabı yoxdur, test başlamır = Blocked
+- Funksiya bu relizdən çıxarılıb = Skipped / Not run
+@izah
+Gözlənilən nəticə alınıbsa — Passed. Yoxlanan funksiya fərqli işləyirsə — Failed, bug report yazılır. Testə başqa problem mane olursa — Blocked. Qəsdən buraxılan test — Skipped / Not run.
+
+@kart yadda
+
+=== c4s4
+@kart öyrən İcra faizi və pass rate
+Yekun hesabatda ən çox bu sadə metriklər işlənir:
+- **İcra faizi** = icra olunan test case-lər / planlaşdırılanlar × 100
+- **Keçid faizi** (pass rate) = keçənlər / icra olunanlar × 100
+- **Defekt sayı** — ciddiliyə görə, açıq və bağlı olmaqla
+
+@kart yoxla
+@sual q4-5
+
+@kart öyrən Defekt sıxlığı və DDP
+**Defekt sıxlığı** (defect density) ölçüyə düşən defektdir: 8 defekt / 4000 sətir kod, yəni hər 1000 sətrə 2 defekt.
+
+**Defekt aşkarlama faizi** (defect detection percentage, DDP) testin tapdığının bütün defektlərə nisbətidir: testdə 90, canlıda 10 defekt tapılıbsa, DDP = 90 / 100 = 90%.
+
+@kart nümunə
+
+@kart növbən variant
+Testdə 57, relizdən sonra canlıda 3 defekt tapılıb. DDP neçədir?
+- [ ] 5%
+- [ ] ≈ 5,3%
+- [x] 95%
+- [ ] 57%
+@izah
+DDP = testdə tapılan / bütün defektlər = 57 / (57 + 3) = 57 / 60 = 95%. 5% canlıya keçən defektlərin payıdır (3 / 60), ≈ 5,3% isə yanlış nisbətdir (3 / 57).
+
+@kart yadda
+
+=== c4s5
+@kart öyrən STLC sprintə sığır
+Agile-da STLC yox olmur. Mərhələlər adları ilə görünməyə bilər, amma hər story-də analiz, dizayn, icra və bağlanış yenə baş verir.
+
+Mərhələlər qısalır və bir-birinə qarışır, amma məntiq eynidir.
+
+@kart yoxla
+@sual q4-8
+
+@kart öyrən Az sənəd, çox avtomatlaşdırma
+Agile-da ağır test planı əvəzinə komanda səviyyəsində bir dəfə yazılan test strategiyası, story-də acceptance criteria və checklist, avtomatik testlərin nəticələri olur. Sənəd az, amma məqsədyönlüdür.
+
+Relizlər tez-tez olduğu üçün regression-un avtomatlaşdırılması Agile-da xüsusilə vacibdir.
+
+@kart nümunə
+
+@kart növbən düz
+Bir story sprint daxilində STLC-dən keçir. Tester-in işlərini sıraya düz.
+@cavab Refinement-də qəbul meyarı yazmaq | Planning-də test işini qiymətləndirmək | Kod yazılarkən test ideyası hazırlamaq | Story hazır olan kimi test etmək | DoD-u yoxlayıb story-ni bağlamaq
+@izah
+Analiz refinement-də, planlaşdırma Sprint Planning-də olur. Proqramçı kod yazarkən tester dizayna başlayır, story hazır olan kimi icra gəlir. Bağlanışda DoD yoxlanılır və story “Done” olur.
+
+@kart yadda
+
+=== c4x1
+@kart öyrən Monitorinq və nəzarət
+**Test monitorinqi** — planı faktiki vəziyyətlə müqayisə etmək: neçə test icra olunub, neçəsi keçib, neçə açıq defekt var.
+
+**Test nəzarəti** (test control) — fərq varsa, tədbir görmək: prioritetləri dəyişmək, riskli sahəyə əlavə test, relizi təxirə salmağı təklif etmək.
+
+@kart yoxla
+Plana görə bu günə 60 test icra olunmalı idi, 40-ı olunub. Tester yüksək riskli testləri əvvələ çəkir. Bu hansı işdir?
+- [ ] Test monitorinqi
+- [x] Test nəzarəti
+- [ ] Konfiqurasiya idarəetməsi
+- [ ] Testin bağlanması
+@izah
+Planı faktla müqayisə etmək (60 əvəzinə 40) monitorinqdir. Fərqə görə tədbir görmək — riskli testləri əvvələ çəkmək — isə nəzarətdir.
+
+@kart öyrən İki hesabat
+- **Gedişat hesabatı** (test progress report) — müntəzəm: gündəlik, həftəlik, sprint sonu. Gedişat, metriklər, maneələr, risklər, növbəti addımlar.
+- **Yekun hesabat** (test completion report) — mərhələnin və ya relizin sonunda. Nə test olundu, nəticələr, açıq defektlər, qalan risklər, dərslər.
+
+Hesabatı oxucuya uyğunlaşdır: komandaya detallar, rəhbərliyə qısa xülasə və risklər lazımdır.
+
+@kart öyrən Konfiqurasiya idarəetməsi
+**Konfiqurasiya idarəetməsi** (configuration management) — testin bütün hissələrini versiyaları ilə izləmək: build, mühit, test case-lər, avtomatik skriptlər, test data. Məqsəd hər nəticənin hansı versiyada alındığını bilmək və testi təkrarlaya bilməkdir.
+
+“Login testi keçdi” cümləsinin dəyəri yoxdur, əgər hansı build-də və hansı mühitdə keçdiyi bəlli deyilsə.
+
+@kart nümunə
+
+@kart növbən düz
+Rəhbərlik üçün qısa gedişat hesabatı qur: rəqəm → risk → təklif.
+@cavab 90 / 120 test icra olunub, 82-si keçib. | Risk: ödəniş mühiti 2 gündür işləmir. | Təklif: ödənişi mock xidmətlə test edək.
+@artıq Hər şey qaydasındadır. | Testlər yaxşı gedir.
+@izah
+Yaxşı gedişat hesabatı qısadır və faktlara əsaslanır: rəqəm, risk və təklif. Rəhbərliyin qərar verməsi üçün lazım olan budur. “Qaydasındadır” və “yaxşı gedir” isə heç bir fakt vermir.
+
+@kart yadda
+
+=== c4x2
+@kart öyrən Yeddi fəaliyyət
+ISTQB sillabusu test prosesini yeddi fəaliyyətlə təsvir edir: test planlaşdırması, monitorinq və nəzarət, test analizi, test dizaynı, test implementasiyası, test icrası və testin tamamlanması.
+
+Məzmun 4.1-dəki altı mərhələ ilə eynidir, bölgü fərqlidir. Fəaliyyətlər ardıcıl görünsə də, çox vaxt bir-birinə qarışır və təkrarlanır.
+
+@kart öyrən Dörd termin
+- **Test əsası** (test basis) — testin çıxarıldığı mənbə: tələblər, user story, dizayn, kod, risk analizi.
+- **Test şərti** (test condition) — yoxlanılacaq şey. Test şərti “nə”, test case “necə”dir.
+- **Əhatə elementi** (coverage item) — əhatənin sayıldığı vahid: sinif, sərhəd dəyəri, keçid, budaq.
+- **Test proseduru** (test procedure) — test case-lərin icra ardıcıllığı: giriş testi səbət testindən əvvəl gəlir.
+
+@kart yoxla
+@sual q4-11
+
+@kart öyrən İki rol
+- **Test idarəetmə rolu** (test management) — test prosesinə, komandaya və rəhbərliyə cavabdehdir: planlaşdırma, monitorinq və nəzarət, tamamlanma.
+- **Test rolu** (testing) — testin mühəndislik tərəfi: analiz, dizayn, implementasiya, icra.
+
+Rol vəzifə adı deyil. Bir adam eyni vaxtda hər iki rolu daşıya bilər; Agile-da idarəetmə işlərinin bir hissəsini komanda özü görür.
+
+@kart növbən cüt
+Hər fəaliyyəti əsas sualı ilə cütlə.
+- Test analizi = Nəyi test edəcəyik?
+- Test dizaynı = Necə test edəcəyik?
+- Test implementasiyası = İcra üçün hər şey hazırdırmı?
+- Test icrası = Nəticə nədir?
+- Testin tamamlanması = Nə öyrəndik?
+@izah
+Analiz “nə”ni, dizayn “necə”ni müəyyən edir. Implementasiya icraya hazırlıqdır, icra nəticəni göstərir, tamamlanma isə işi və dərsləri yekunlaşdırır.
+
+@kart nümunə
+
+@kart yadda
+
+=== c4x3
+@kart öyrən Dörd mühit
+Eyni proqram bir neçə yerdə işləyir. Hər belə yer **mühitdir** (environment):
+- **Development** (dev, local) — proqramçının mühiti, data az və saxtadır.
+- **Test** (QA) — tester-in əsas iş yeri, test datası silinə bilər.
+- **Staging** (pre-prod) — canlıya bənzər mühit, data anonimləşdirilib.
+- **Production** (prod, canlı) — real istifadəçilər və real data.
+
+@kart yoxla
+Reliz öncəsi regression və qəbul testi adətən hansı mühitdə aparılır?
+- [ ] Development
+- [ ] Test (QA)
+- [x] Staging
+- [ ] Production
+@izah
+Staging canlıya ən yaxın mühitdir: data canlıya bənzəyir, amma real istifadəçilər yoxdur. Ona görə reliz öncəsi regression və qəbul testi orada aparılır. Test mühiti story testi və retest üçündür, canlıda isə yalnız icazə ilə qısa yoxlama olur.
+
+@kart öyrən Build və retest
+**Build** — kodun müəyyən versiyasından yığılmış nəticədir. **Deploy** — build-in mühitə qoyulmasıdır.
+
+Retest-dən əvvəl üç sual:
+1. Düzəliş hansı build-dədir?
+2. Bu build mənim mühitimdədirmi? Deploy bitibmi?
+3. Brauzer köhnə faylları göstərmir ki? Keşi təmizlə və ya gizli pəncərədə aç.
+
+@kart öyrən Canlı mühit qaydaları
+- Yalnız icazə ilə və şirkətin test hesabı ilə işlə.
+- Real sifariş, real ödəniş, real məktub yaratma.
+- Müştəri datasına baxma, onu ekran şəklinə salma, heç yerə köçürmə.
+- Şübhə varsa, əvvəl soruş.
+
+@kart nümunə
+
+@kart növbən seç
+Baq staging-də var, test mühitində yoxdur. Səbəbi tapmaq üçün nəyi müqayisə edirsən?
+- [x] Build
+- [x] Ayarlar
+- [ ] Tiketin başlığı
+- [x] Data
+- [x] Xarici xidmətlər
+- [ ] Komandadakı adam sayı
+@izah
+Eyni kod fərqli mühitdə fərqli davrana bilər: fərqli build, ayarlar, data və ya xarici xidmət (məsələn, saxta ödəniş xidməti). Tiketə hər iki mühitin nəticəsini yaz: bu fərq proqramçı üçün ən yaxşı ipucudur.
+
+@kart yadda
+
+=== c4x4
+@kart öyrən Sakitcə gözləmə
+Mühit düşüb, build gəlməyib, data yoxdur, suala cavab gəlmir. Junior-un əsas səhvi sakitcə gözləməkdir. Beş addım:
+1. Problemin səndə olmadığını yoxla: başqa brauzer, gizli pəncərə, başqa hesab, VPN (şirkət şəbəkəsinə təhlükəsiz qoşulma). Həmkarda işləyirmi?
+2. Sahibinə faktlarla yaz.
+3. Görünən et: tiketə qeyd yaz, testləri səbəbi ilə Blocked et, stand-up-da de.
+4. Mümkün olan işə keç.
+5. Vaxt qoy və yüksəlt: “Günortaya qədər cavab olmasa, QA lead-ə deyəcəyəm.”
+
+@kart öyrən Yaxşı mesajın formulu
+Pis mesaj: “Mühit işləmir.” Oxuyan nə baş verdiyini, nə vaxtdan olduğunu və nəyin dayandığını bilmir.
+
+Yaxşı mesajda bunlar olur: nə baş verir, nə vaxtdan, nəyi sınadın, nə dayanıb və kimdən nə istəyirsən. Ekran şəklini də əlavə et.
+
+@kart yoxla
+Test mühiti 502 qaytarır, SHOP-214-ün testlərini icra etmək olmur. Bu testlərə hansı status yazılır?
+- [ ] Failed
+- [x] Blocked
+- [ ] Passed
+- [ ] Skipped
+@izah
+Failed — test işlədi, nəticə gözləniləndən fərqlidir. Blocked — test işləyə bilmədi. Blocked testi Failed yazma, yoxsa hesabatda məhsul olduğundan pis görünür.
+
+@kart nümunə
+
+@kart növbən cüt
+Bloklandın. Kimə yazırsan? Problemi sahibi ilə cütlə.
+- Test mühiti düşüb = DevOps və ya komandanın kanalı
+- Lazımi build gəlməyib = Proqramçı
+- Tələb barədə suala cavab yoxdur = Product Owner
+@izah
+Sualı problemi həll edə biləcək adama ver: mühit DevOps-un və ya komandanın kanalının, build proqramçının, tələb isə Product Owner-in sahəsidir. Bilmirsənsə, komanda kanalına yaz: susmaqdan yaxşıdır.
+
+@kart yadda
+
+=== c4x5
+@kart öyrən Relizin yolu
+**Reliz** (release) yeni versiyanın istifadəçilərə çatmasıdır. Tipik yol:
+1. **Reliz namizədi** (release candidate) — versiya seçilir, staging-ə qoyulur; tester smoke, retest və regression aparır.
+2. **Go/No-Go görüşü** — buraxaq, ya yox?
+3. **Deploy** — versiya canlıya çıxır.
+4. **Reliz sonrası smoke** — canlıda test hesabı ilə əsas funksiyalar yoxlanır.
+5. **Monitorinq** — xətalar, loglar, dəstək müraciətləri izlənir.
+6. **Reliz qeydləri** — nə dəyişib, bilinən problemlər (known issues).
+
+@kart öyrən Qərarı kim verir?
+Tester tövsiyə edir, biznes qərar verir. Go/No-Go görüşündə tester faktları deyir: nə yoxlanıb, nə yoxlanmayıb, açıq baqlar və qalan risklər. Sonra tövsiyəsini verir.
+
+Açıq baqla buraxmaq bəzən düzgün qərardır, əgər bu şüurlu seçimdirsə: baq bilinən problemlərə yazılır və dəstək komandası bunu bilir.
+
+@kart öyrən Hotfix və rollback
+**Hotfix** (təcili düzəliş) canlıdakı ciddi problem üçün tez buraxılan kiçik dəyişiklikdir.
+
+**Rollback** (geri qaytarma) yeni versiyanı götürüb əvvəlkini qaytarmaqdır. Qərarı adətən reliz məsulu və ya texniki lider verir. Sonra tester smoke aparır: köhnə versiya işləyirmi, bu arada yaranan data pozulmayıb ki?
+
+@kart yoxla
+@sual q4-17
+
+@kart nümunə
+
+@kart növbən düz
+Go/No-Go görüşündə çıxışını qur: fakt → açıq baq → yoxlanmayan → tövsiyə.
+@cavab Regression: 116 / 120 keçib, 4-ü düşüb. | SHOP-311: Major, müvəqqəti həll var. | Android 10 yoxlanmayıb: cihaz yox idi. | Tövsiyə: buraxaq, baqı qeydlərə yazaq.
+@artıq Məncə, hər şey qaydasındadır. | Qərarı mən verirəm: buraxmırıq.
+@izah
+Tester faktları deyir: neçə test keçib, düşənlər hansı baqa görədir və nə dərəcədə ciddidir, nə yoxlanmayıb. Sonda tövsiyə verir: baq reliz qeydlərində bilinən problemlərə yazılır. Qərar isə biznesindir: “qərarı mən verirəm” tester-in rolu deyil, “məncə” isə fakt deyil.
+
+@kart yadda
+
+=== c4s7 Həll olunmuş nümunə
+@kart öyrən Kommunal ödəniş
+Mobil bank tətbiqinə “Kommunal ödəniş” funksiyası (işıq, su, qaz) əlavə olunur. STLC-nin hər mərhələsində görüləcək bir konkret işi tapacağıq.
+
+Həlli açmazdan əvvəl özün fikirləş.
+
+@kart növbən cüt
+Hər işi STLC mərhələsi ilə cütlə.
+- “Komissiya varmı? Minimum məbləğ nədir?” = Tələblərin analizi
+- Scope: 3 xidmət, 5 iş günü = Planlaşdırma
+- “Balans kifayət etmir” test case-i = Test dizaynı
+- Test kartları, iki telefon, smoke = Mühit
+- 40 test case-dən 38-i keçdi, hesabat = Bağlanış
+@izah
+Suallar analizdə verilir, scope və müddət planda müəyyənləşir. Test case-lər dizaynda yazılır, kartlar və telefonlar mühitdə hazırlanır və mühit smoke test ilə yoxlanır. Yekun rəqəmlər və tövsiyə bağlanış hesabatına düşür.
+
+@kart yoxla
+Test mühitində real ödəniş sistemi yoxdur. Ödəniş testləri üçün nə lazımdır?
+- [x] Saxta (mock) servis
+- [ ] Real kartla test
+- [ ] Testi birbaşa canlıda etmək
+- [ ] Ödəniş testlərini atmaq
+@izah
+Real kartla və canlıda test canlı mühit qaydalarına ziddir, ödəniş testlərini atmaq isə ən riskli sahəni yoxlamamaq deməkdir. Ona görə planda bu risk qeyd olunur: saxta (mock) servis lazımdır.
+
+@kart nümunə c4s7
+
+@kart yadda
+- STLC-nin hər mərhələsinin öz konkret işi var: suallar, plan, test case-lər, mühit, icra, hesabat.
+- Risklər (məsələn, real ödəniş sisteminin olmaması) planlaşdırmada üzə çıxarılır.
+- Açıq Minor defektlər hesabatda yazılır; komanda buna baxmayaraq relizi tövsiyə edə bilər.
