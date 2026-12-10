@@ -37,6 +37,7 @@ FAM = [
     ('IBM Plex Sans', 'fontsource-ibm-plex-sans-5.3.0', 'ibm-plex-sans', (400, 500, 600, 700), False),
     ('IBM Plex Mono', 'fontsource-ibm-plex-mono-5.3.0', 'ibm-plex-mono', (400, 500, 600), False),
     ('Literata', 'fontsource-literata-5.3.0', 'literata', (400, 500, 600, 700), True),
+    ('Nunito', 'fontsource-nunito-5.3.1', 'nunito', (600, 700, 800), False),  # lesson mode only
 ]
 RANGES = {
     'latin': 'U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD',
@@ -58,6 +59,7 @@ for name, d, slug, weights, italic in FAM:
 wr('fonts/fonts.css', font_css)
 shutil.copy(os.path.join(FONTS, 'fontsource-ibm-plex-sans-5.3.0', 'package', 'LICENSE'), os.path.join(OUT, 'fonts', 'LICENSE-IBM-Plex.txt'))
 shutil.copy(os.path.join(FONTS, 'fontsource-literata-5.3.0', 'package', 'LICENSE'), os.path.join(OUT, 'fonts', 'LICENSE-Literata.txt'))
+shutil.copy(os.path.join(FONTS, 'fontsource-nunito-5.3.1', 'package', 'LICENSE'), os.path.join(OUT, 'fonts', 'LICENSE-Nunito.txt'))
 
 # ---------- libraries (source-map comments dropped: no map files ship) ----------
 def lib(src, dst):
@@ -250,7 +252,7 @@ göstərir. Məlumatların itmir.
 - `pwa.js` — offline rejim, quraşdırma, Claude API, ixrac və idxal
 - `sw.js` — service worker (offline yaddaş)
 - `manifest.webmanifest`, `icons/` — tətbiqin adı və ikonları
-- `fonts/` — IBM Plex Sans, IBM Plex Mono, Literata (SIL Open Font License 1.1)
+- `fonts/` — IBM Plex Sans, IBM Plex Mono, Literata, Nunito (SIL Open Font License 1.1)
 - `libs/` — marked (MIT), DOMPurify (Apache-2.0 və ya MPL-2.0), sql.js — brauzerdə SQLite (MIT)
 '''
 wr('README.md', README)

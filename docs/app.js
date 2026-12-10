@@ -221,6 +221,7 @@ function defFor(key) {
   if (key === 'pw') return { code: {}, done: {}, loc: {} };
   if (key === 'en') return { done: {}, txt: {} };
   if (key === 'bh') return { lv: {}, last: 0 };
+  if (key === 'lm') return { l: {}, xp: 0, day: {} };
   if (key.startsWith('notes-')) return { n: {} };
   if (key.startsWith('hl-')) return { h: {} };
   if (key.startsWith('ans-')) return { a: {} };
@@ -479,7 +480,7 @@ function render(opts) {
   if (observer) { observer.disconnect(); observer = null; }
   hideSelPill(); dgaReset();
   const v = $('#view');
-  const views = { home: vHome, reader: vReader, practice: vPractice, quiz: vQuiz, cards: vCards, glossary: vGlossary, tutor: vTutor, progress: vProgress, konspekt: vKonspekt, summary: vSummary, store: vStore, hunt: vHunt, lab: vLab, sql: vSql, exam: vExam, ctfl: vCtfl, release: vRelease, devtools: vDevtools, pw: vPw, git: vGit, iv: vInterview, rs: vScript, en: vEnglish, skills: vSkills, hl: vHighlights };
+  const views = { home: vHome, reader: vReader, practice: vPractice, quiz: vQuiz, cards: vCards, glossary: vGlossary, tutor: vTutor, progress: vProgress, konspekt: vKonspekt, summary: vSummary, store: vStore, hunt: vHunt, lab: vLab, sql: vSql, exam: vExam, ctfl: vCtfl, release: vRelease, devtools: vDevtools, pw: vPw, git: vGit, iv: vInterview, rs: vScript, en: vEnglish, skills: vSkills, hl: vHighlights, lmplay: vLmPlay };
   document.body.removeAttribute('data-part'); // the reader sets it: the chapter's part colour for section numbers and the read bar
   (views[S.view] || vHome)(v);
   document.body.dataset.view = S.view; document.body.dataset.tab = S.tab; // PC layouts are keyed by these (app.css)
@@ -706,14 +707,19 @@ function miniHTML(c, s, open) {
       <ol class="ex-steps" data-steps="${id}">${ex.steps.slice(0, shown).map(u => `<li><div class="prose">${u}</div></li>`).join('')}</ol>
       <div class="ex-ctrl" data-exctrl="${id}">${exCtrl(id, n, shown)}</div>
       <div class="turn"><div class="mini-k">${icon('pencil')}Sənin növbən</div><div class="prose">${ex.try}</div>
-        <textarea class="field" data-ans="${id}" data-ch="${c.id}" rows="4" placeholder="Cavabını bura yaz…">${esc(a.t || '')}</textarea>${swBox(id, ex.try, a.t)}
+        ${miniAnswerHTML(c, s)}</div>
+    </div></details>`;
+}
+// the written answer of a section's "Sənin növbən": answer box, answer key, Claude hint and check (also the lesson's end card)
+function miniAnswerHTML(c, s) {
+  const ex = s.x.ex, id = ex.id, a = ansDoc(c.id).a[id] || {};
+  return `<textarea class="field" data-ans="${id}" data-ch="${c.id}" rows="4" placeholder="Cavabını bura yaz…">${esc(a.t || '')}</textarea>${swBox(id, ex.try, a.t)}
         <div class="task-ctrl"><span class="st" data-st="${id}">${a.t ? 'Saxlanıb' : ''}</span>
           ${ansBtns(id, c.id, ex.ans, a.v)}
           <button class="btn sm ghost ai-only" data-act="task-hint" data-task="${id}">${icon('spark')}Claude ipucu</button>
           <button class="btn sm primary ai-only" data-act="task-check" data-task="${id}">${icon('check')}Yoxla</button></div>
         ${ansPanel(c.id, id, ex.ans)}
-        <div class="fb" data-fb="${id}"${a.fb || a.h ? '' : ' hidden'}>${fbHTML(a)}</div></div>
-    </div></details>`;
+        <div class="fb" data-fb="${id}"${a.fb || a.h ? '' : ' hidden'}>${fbHTML(a)}</div>`;
 }
 // good / bad cards (compare.json): the wrong and the right way to write one field; "Niyə?" opens the reason
 function cmpHTML(s) {
@@ -6045,6 +6051,203 @@ function vProgress(v) {
     <div class="row" style="margin-top:12px">${PWA ? `<button class="btn sm" data-act="data-export">${icon('download')}İxrac et</button><button class="btn sm" data-act="data-import">${icon('upload')}İdxal et</button>` : ''}<button class="btn sm" data-act="settings">${icon('sliders')}Ayarlar</button><button class="btn sm ghost" data-act="reset-ask">${icon('trash')}İrəliləyişi sıfırla</button></div></div></section>`;
 }
 
+/* ---------- lesson mode ("Dərs rejimi", notes/lessons.md). BOOK.lessons[ch] = {order, ls: {sid: {title, num, secs, cards}}} comes
+   from build/lessons/cNN.txt. The player (view 'lmplay') shows one card at a time; its bottom button follows the card: Davam,
+   Yoxla (off until something is picked), Növbəti addım (worked example). A wrong answer shows the right one and the lesson goes
+   on. The `lm` doc keeps l[sid] = {at, miss, done, rep}, the XP total and day[<day number>] = XP earned that day ---------- */
+const LESSONS = BOOK.lessons || {};
+const lmOf = sid => { const c = secCh[sid]; return (c && LESSONS[c] && LESSONS[c].ls[sid]) || null; };
+const LMD = () => Store.doc('lm');
+const LM_KIND = { 'öyrən': 'Öyrən', yoxla: 'Yoxla', 'nümunə': 'Nümunə', 'növbən': 'Sənin növbən', yadda: 'Yadda saxla' };
+const LM_XP = { lesson: 15, clean: 5, examples: 25, replay: 5 };
+let LMS = null; // the lesson being played: { sid, i, miss, cs: per-card state, xp, fin }
+function lmStart(sid, restart) {
+  const L = lmOf(sid); if (!L) return false;
+  const r = LMD().l[sid], open = !restart && r && !r.done && r.at > 0 && r.at < L.cards.length - 1;
+  LMS = { sid, i: open ? r.at : 0, miss: open ? r.miss || 0 : 0, cs: {} };
+  return true;
+}
+function lmCS(i) {
+  const k = lmOf(LMS.sid).cards[i];
+  if (LMS.cs[i]) return LMS.cs[i];
+  const n = (k.o || k.p || []).length, idx = [...Array(n).keys()];
+  let st = {};
+  if (k.x === 'variant') st = { perm: shuffle(idx), pick: null };
+  else if (k.x === 'seç') st = { pick: [] };
+  else if (k.x === 'düz') st = { bank: shuffle(k.w.map((t, j) => ({ t, j })).concat(k.d.map(t => ({ t, j: -1 })))), put: [] };
+  else if (k.x === 'cüt') st = { l: shuffle(idx), r: shuffle(idx), sel: null, got: [], bad: null, miss: 0 };
+  else if (k.t === 'nümunə') st = { n: 0 };
+  return (LMS.cs[i] = st);
+}
+const lmFmt = (v, dec) => v.toFixed(dec).replace('.', ',').replace('-', '−');
+// a number line drawn from the parser's placeholder: xəta | qəbul | xəta with the values on each side of both boundaries
+function lmLine(lo, hi, step, dec) {
+  const f = v => lmFmt(v, dec), open = hi === null;
+  const pair = (a, b, x) => `<span class="lm-nl-v" style="left:${x}%"><b class="no">${f(a)}</b><i></i><b class="ok">${f(b)}</b></span>`;
+  const pairR = (a, b, x) => `<span class="lm-nl-v" style="left:${x}%"><b class="ok">${f(a)}</b><i></i><b class="no">${f(b)}</b></span>`;
+  const label = open ? `${f(lo - step)} və aşağısı: xəta; ${f(lo)} və yuxarısı: qəbul` : `${f(lo - step)} və aşağısı: xəta; ${f(lo)}–${f(hi)}: qəbul; ${f(hi + step)} və yuxarısı: xəta`;
+  return `<div class="lm-nl" role="img" aria-label="${esc(label)}"><div class="lm-nl-bar${open ? ' open' : ''}"><span class="no">xəta</span><span class="ok">qəbul</span>${open ? '' : '<span class="no">xəta</span>'}</div>`
+    + `<div class="lm-nl-ax">${pair(lo - step, lo, open ? 100 / 3 : 25)}${open ? '' : pairR(hi, hi + step, 75)}</div></div>`;
+}
+const lmBody = h => String(h || '').replace(/<div class="lm-nl" data-lo="([^"]*)" data-hi="([^"]*)" data-step="([^"]*)" data-dec="(\d+)"><\/div>/g,
+  (m, lo, hi, st, dec) => lmLine(+lo, hi === '' ? null : +hi, +st, +dec));
+function lmNext(sid) { const c = secCh[sid], o = LESSONS[c].order; return o[o.indexOf(sid) + 1] || null; }
+function lmReady(k, st) {
+  if (k.x === 'variant') return st.pick !== null;
+  if (k.x === 'seç') return st.pick.length > 0;
+  if (k.x === 'düz') return st.put.length > 0;
+  return true;
+}
+function lmMain() {
+  const k = lmOf(LMS.sid).cards[LMS.i], st = lmCS(LMS.i);
+  if (k.t === 'nümunə' && st.n < k.steps.length) return { label: 'Növbəti addım', on: true };
+  if (k.x === 'cüt') return { label: 'Davam', on: !!st.done };
+  if (k.x && !st.done) return { label: 'Yoxla', on: lmReady(k, st) };
+  if (k.t === 'yadda') return { label: lmNext(LMS.sid) ? 'Növbəti dərs' : 'Bitir', on: true };
+  return { label: 'Davam', on: true };
+}
+function lmCheck(k, st) {
+  if (k.x === 'variant') st.ok = st.pick === k.a[0];
+  else if (k.x === 'seç') st.ok = st.pick.length === k.a.length && k.a.every(j => st.pick.includes(j));
+  else if (k.x === 'düz') st.ok = st.put.length === k.w.length && st.put.every((b, j) => st.bank[b].t === k.w[j]);
+  st.done = true;
+  if (!st.ok) LMS.miss++;
+}
+function lmFinish() {
+  const sid = LMS.sid, L = lmOf(sid), D = LMD(), r = D.l[sid] || (D.l[sid] = {}), d = today();
+  let xp = 0;
+  if (!r.done) { xp = secById[sid].kind === 'example' ? LM_XP.examples : LM_XP.lesson + (LMS.miss ? 0 : LM_XP.clean); r.rep = d; }
+  else if (r.rep !== d) { xp = LM_XP.replay; r.rep = d; }
+  r.done = r.done || Date.now(); r.at = 0; r.miss = LMS.miss;
+  if (xp) { D.xp = (D.xp || 0) + xp; D.day[d] = (D.day[d] || 0) + xp; }
+  Store.changed('lm');
+  const p = P(); let ch = false;
+  L.secs.forEach(id => { if (!p.learned[id]) { p.learned[id] = Date.now(); ch = true; } });
+  if (ch) Store.changed('progress');
+  LMS.xp = xp; LMS.fin = true;
+}
+function lmSave() {
+  const r = LMD().l[LMS.sid] || (LMD().l[LMS.sid] = {});
+  r.at = LMS.i; r.miss = LMS.miss; Store.changed('lm', 2500);
+}
+function lmGo() {
+  const L = lmOf(LMS.sid), k = L.cards[LMS.i], st = lmCS(LMS.i), m = lmMain();
+  if (!m.on) return;
+  if (k.t === 'nümunə' && st.n < k.steps.length) { st.n++; lmRedraw('step'); return; }
+  if (k.x && k.x !== 'cüt' && !st.done) { lmCheck(k, st); lmRedraw('fb'); return; }
+  if (k.t === 'yadda') { const nx = lmNext(LMS.sid); if (nx) { lmStart(nx); S.params = { sid: nx }; lmRedraw('card'); } else lmClose(); return; }
+  LMS.i++;
+  if (L.cards[LMS.i].t === 'yadda') lmFinish(); else lmSave();
+  lmRedraw('card');
+}
+function lmClose() {
+  if (LMS && !LMS.fin) lmSave();
+  const sid = S.params.sid;
+  if (S.stack.length) back(); else go('reader', { ch: secCh[sid], sec: sid }, { tab: 'book', push: false });
+}
+function lmChoiceHTML(k, st) {
+  const done = !!st.done;
+  if (k.x === 'variant') return `<div class="lm-opts" role="radiogroup" aria-label="Variantlar">${st.perm.map(j => {
+    const cls = !done ? (st.pick === j ? ' sel' : '') : j === k.a[0] ? ' ok' : st.pick === j ? ' no' : ' dim';
+    return `<button class="lm-opt${cls}" role="radio" aria-checked="${st.pick === j}" data-act="lm-opt" data-j="${j}"${done ? ' disabled' : ''}>${k.o[j]}</button>`;
+  }).join('')}</div>`;
+  if (k.x === 'seç') {
+    const len = Math.max(...k.o.map(t => t.replace(/<[^>]+>/g, '').length)), cols = len <= 6 ? 3 : len <= 14 ? 2 : 1;
+    return `<div class="lm-grid" style="--cols:${cols}" role="group" aria-label="Bir və ya bir neçəsini seç">${k.o.map((t, j) => {
+      const on = st.pick.includes(j), right = k.a.includes(j);
+      const cls = !done ? (on ? ' sel' : '') : right ? (on ? ' ok' : ' ok miss') : on ? ' no' : ' dim';
+      return `<button class="lm-tile${cls}" aria-pressed="${on}" data-act="lm-tile" data-j="${j}"${done ? ' disabled' : ''}>${t}</button>`;
+    }).join('')}</div>`;
+  }
+  if (k.x === 'düz') return `<div class="lm-ans${done ? (st.ok ? ' ok' : ' no') : ''}" aria-label="Cavab">${st.put.map(b => `<button class="lm-word" data-act="lm-wb" data-j="${b}"${done ? ' disabled' : ''}>${st.bank[b].t}</button>`).join('') || '<span class="lm-ans-e">Sözlərə toxun — burada sıra ilə düzülsün</span>'}</div>
+    <div class="lm-bank" role="group" aria-label="Sözlər">${st.bank.map((w, b) => st.put.includes(b) ? `<span class="lm-word used" aria-hidden="true">${w.t}</span>` : `<button class="lm-word" data-act="lm-w" data-j="${b}"${done ? ' disabled' : ''}>${w.t}</button>`).join('')}</div>`;
+  if (k.x === 'cüt') {
+    const side = (ord, s) => ord.map(j => {
+      const got = st.got.includes(j), bad = st.bad && st.bad[s] === j;
+      const cls = got ? ' got' : bad ? ' no' : s === 0 && st.sel === j ? ' sel' : '';
+      return `<button class="lm-pair${cls}" data-act="${s ? 'lm-pr' : 'lm-pl'}" data-j="${j}"${got ? ' disabled' : ''} aria-pressed="${s === 0 && st.sel === j}">${k.p[j][s]}</button>`;
+    }).join('');
+    return `<div class="lm-pairs"><div class="lm-col" role="group" aria-label="Sol sütun">${side(st.l, 0)}</div><div class="lm-col" role="group" aria-label="Sağ sütun">${side(st.r, 1)}</div></div>`;
+  }
+  return '';
+}
+function lmCardHTML(k, st) {
+  const sid = LMS.sid, c = chById[secCh[sid]];
+  if (k.t === 'öyrən') return `<h2 class="lm-h" tabindex="-1">${k.h}</h2><div class="prose lm-prose">${lmBody(k.b)}</div>
+    <button class="lm-help ai-only" data-act="ai" data-mode="simple" data-sec="${sid}">${icon('help')}Anlamadım — Claude izah etsin</button>`;
+  if (k.t === 'nümunə') return `<h2 class="lm-h" tabindex="-1">${esc(secById[k.sec].kind === 'example' ? secById[k.sec].title.replace(/^Həll olunmuş nümunə\s*\d*\s*—?\s*/, 'Nümunə: ') : 'Həll olunmuş nümunə')}</h2>
+    <div class="lm-task prose lm-prose">${k.task}</div>
+    ${st.n ? `<ol class="lm-steps">${k.steps.slice(0, st.n).map((u, j) => `<li${j === st.n - 1 ? ' class="new"' : ''}><span class="lm-sn">${j + 1}</span><div class="prose lm-prose">${u}</div></li>`).join('')}</ol>` : `<p class="lm-think">${icon('bulb')}Əvvəlcə özün fikirləş: necə həll edərdin? Sonra həlli addım-addım aç.</p>`}`;
+  if (k.t === 'yadda') {
+    const s = secById[sid], ans = k.try && s.x;
+    return `<div class="lm-done"><span class="lm-badge">${icon('check')}</span><h2 class="lm-h" tabindex="-1">Dərs bitdi</h2>
+      <div class="lm-chips">${LMS.xp ? `<span class="lm-xp">+${LMS.xp} XP</span>` : '<span class="lm-xp off">Bu gün XP artıq alınıb</span>'}${LMS.miss ? `<span class="lm-chip">${LMS.miss} səhv</span>` : '<span class="lm-chip">Səhvsiz</span>'}</div></div>
+      <div class="lm-keys"><h3>Yadda saxla</h3><ol>${k.keys.map(x => `<li>${x}</li>`).join('')}</ol></div>
+      <div class="lm-rows">
+        <button class="lm-row" data-act="lm-deep" data-sec="${sid}">${icon('book')}<span><b>Dərindən oxu</b><small>${s.x ? 'bölmənin tam mətni və dərin qatı' : 'kitabda həll olunmuş nümunələr'}</small></span>${icon('chev')}</button>
+        ${ans ? `<details class="lm-row lm-try"><summary>${icon('pencil')}<span><b>Yazılı tapşırıq</b><small>cavabını yaz, açarla və ya Claude ilə yoxla</small></span>${icon('chev', 'chev')}</summary>
+          <div class="lm-try-b"><div class="prose lm-prose">${s.x.ex.try}</div>${miniAnswerHTML(c, s)}</div></details>` : ''}
+        <button class="lm-row" data-act="lm-again">${icon('refresh')}<span><b>Yenidən keç</b><small>dərsi başdan, kartları təzə qarışdırılmış</small></span>${icon('chev')}</button>
+      </div>`;
+  }
+  return `<div class="lm-q prose lm-prose" tabindex="-1">${k.q}</div>${k.x === 'seç' ? '<p class="lm-hint">Düzgün olanların hamısını seç.</p>' : k.x === 'düz' ? '<p class="lm-hint">Sözləri düzgün sıraya düz.</p>' : k.x === 'cüt' ? '<p class="lm-hint">Soldan birini, sonra sağdan cütünü seç.</p>' : ''}${lmChoiceHTML(k, st)}`;
+}
+function lmFbHTML(k, st) {
+  if (k.x === 'cüt') return st.done ? `<div class="lm-fb ok" role="status"><b>${icon('check')}${st.miss ? `Hamısı tapıldı · ${st.miss} səhv` : 'Düzdür! Hamısı tapıldı'}</b>${k.e ? `<div class="prose lm-prose">${k.e}</div>` : ''}</div>` : '<div class="lm-fb" role="status"></div>';
+  if (!k.x || !st.done) return '<div class="lm-fb" role="status"></div>';
+  const right = k.x === 'düz' && !st.ok ? `<p class="lm-right"><b>Düzgün sıra:</b> ${k.w.join(' ')}</p>` : '';
+  return `<div class="lm-fb ${st.ok ? 'ok' : 'no'}" role="status"><b>${icon(st.ok ? 'check' : 'refresh')}${st.ok ? 'Düzdür!' : 'Bir də bax.'}</b>${right}<div class="prose lm-prose">${k.e}</div></div>`;
+}
+function lmPlayHTML() {
+  const L = lmOf(LMS.sid), k = L.cards[LMS.i], st = lmCS(LMS.i), n = L.cards.length, m = lmMain(), c = chById[secCh[LMS.sid]];
+  const kick = k.t === 'növbən' ? 'Sənin növbən' : LM_KIND[k.t];
+  return `<div class="lm lm-play" data-part="${partId(c)}" data-card="${k.t}"${k.x ? ` data-x="${k.x}"` : ''}>
+    <div class="lm-top"><button class="lm-x" data-act="lm-close" aria-label="Dərsi bağla">${icon('x')}</button>
+      <div class="lm-seg" role="progressbar" aria-label="Dərsin kartları" aria-valuemin="1" aria-valuemax="${n}" aria-valuenow="${LMS.i + 1}">${L.cards.map((_, j) => `<i${j < LMS.i || LMS.fin ? ' class="on"' : j === LMS.i ? ' class="cur"' : ''}></i>`).join('')}</div></div>
+    <div class="lm-kick"><span class="lm-kt">${kick}</span><span>${esc(L.num || 'Nümunələr')} · ${LMS.i + 1} / ${n}</span></div>
+    <article class="lm-card">${lmCardHTML(k, st)}</article>
+    <div class="lm-foot">${lmFbHTML(k, st)}<button class="lm-go" data-act="lm-go"${m.on ? '' : ' disabled'}>${m.label}</button></div>
+  </div>`;
+}
+function vLmPlay(v) {
+  const sid = S.params.sid;
+  if (!LMS || LMS.sid !== sid) { if (!lmStart(sid)) { S.view = 'home'; vHome(v); return; } }
+  setHeader({ back: true, kicker: 'Dərs', name: lmOf(sid).title });
+  v.innerHTML = lmPlayHTML();
+}
+// redraw the player in place: a new card scrolls up and moves focus to its heading; a pick keeps focus on the same control
+function lmRedraw(how) {
+  const v = $('#view'), a = document.activeElement, key = a && a.dataset && a.dataset.act ? `[data-act="${a.dataset.act}"]${a.dataset.j !== undefined ? `[data-j="${a.dataset.j}"]` : ''}` : null;
+  v.innerHTML = lmPlayHTML();
+  if (how === 'card') { window.scrollTo(0, 0); const h = $('.lm-card .lm-h, .lm-card .lm-q', v); if (h) h.focus({ preventScroll: true }); return; }
+  if (how === 'fb' || how === 'step') {
+    const t = how === 'fb' ? $('.lm-fb', v) : $('.lm-steps li.new', v);
+    if (t) requestAnimationFrame(() => t.scrollIntoView({ block: 'nearest', behavior: DGA_RM.matches ? 'auto' : 'smooth' }));
+    const g = $('.lm-go', v); if (g && !g.disabled) g.focus({ preventScroll: true });
+    return;
+  }
+  const back = key && $(key, v); if (back && !back.disabled) back.focus({ preventScroll: true }); else { const g = $('.lm-go', v); if (g && !g.disabled) g.focus({ preventScroll: true }); }
+}
+function lmAct(act, d) {
+  const k = lmOf(LMS.sid).cards[LMS.i], st = lmCS(LMS.i), j = +d.j;
+  if (st.done && act !== 'lm-pl' && act !== 'lm-pr') return;
+  if (act === 'lm-opt') st.pick = j;
+  else if (act === 'lm-tile') { const p = st.pick.indexOf(j); if (p >= 0) st.pick.splice(p, 1); else st.pick.push(j); }
+  else if (act === 'lm-w') { if (!st.put.includes(j)) st.put.push(j); }
+  else if (act === 'lm-wb') st.put.splice(st.put.indexOf(j), 1);
+  else if (act === 'lm-pl') { if (st.done || st.got.includes(j)) return; st.sel = st.sel === j ? null : j; st.bad = null; }
+  else if (act === 'lm-pr') {
+    if (st.done || st.got.includes(j) || st.sel === null) { if (st.sel === null && !st.done) toast('Əvvəlcə sol sütundan birini seç.'); return; }
+    if (st.sel === j) { st.got.push(j); st.sel = null; st.bad = null; if (st.got.length === k.p.length) { st.done = true; st.ok = !st.miss; LMS.miss += st.miss; } }
+    else {
+      st.miss++; st.bad = [st.sel, j]; st.sel = null;
+      clearTimeout(lmAct.t); lmAct.t = setTimeout(() => { if (st.bad) { st.bad = null; if (S.view === 'lmplay') lmRedraw(); } }, 650);
+    }
+    lmRedraw(st.done ? 'fb' : null); return;
+  }
+  lmRedraw();
+}
+
 /* =========================================================
    7. Sheets
    ========================================================= */
@@ -6496,6 +6699,16 @@ document.addEventListener('click', ev => {
   const d = el.dataset;
   switch (act) {
     case 'tab': goTab(d.tab); break;
+    case 'lm-start': LMS = null; if (d.again) lmStart(d.sec, true); go('lmplay', { sid: d.sec }, { tab: 'book' }); break;
+    case 'lm-go': if (LMS) lmGo(); break;
+    case 'lm-opt': case 'lm-tile': case 'lm-w': case 'lm-wb': case 'lm-pl': case 'lm-pr': if (LMS) lmAct(act, d); break;
+    case 'lm-close': lmClose(); break;
+    case 'lm-again': lmStart(LMS.sid, true); lmRedraw('card'); break;
+    case 'lm-deep': {
+      const sid = d.sec, s = secById[sid];
+      if (s.x) { if (lvlOf(sid) === 'short') LV[sid] = 'std'; OPEN['d:' + sid] = true; }
+      go('reader', { ch: secCh[sid], sec: sid }, { tab: 'book' }); break;
+    }
     case 'dga': { const f = el.closest('figure.diagram[data-anim]'); if (f) dgaAct(f, d.v, d.i); break; }
     case 'hl-open': go('hl', { ch: d.ch || null }); break;
     case 'hl-f': { const p = Object.assign({}, S.params); if (d.k !== undefined) p.k = d.k; if (d.ch !== undefined) p.ch = d.ch || null; S.params = p; render({ keepScroll: true }); break; }
@@ -6880,6 +7093,11 @@ document.addEventListener('keydown', ev => {
       if (k === 'f') { ev.preventDefault(); r.flags[r.i] = r.flags[r.i] ? 0 : 1; Store.changed('progress'); rerender(); return; }
     }
   }
+  // the lesson player: Enter presses the big bottom button unless a control or a text box has the focus
+  if (S.view === 'lmplay' && ev.key === 'Enter' && !sheetEl && !ev.ctrlKey && !ev.metaKey && !ev.altKey && !ev.shiftKey
+    && !(ev.target.closest && ev.target.closest('button,a[href],summary,textarea,input,select,[contenteditable="true"]'))) {
+    const g = $('.lm-go'); if (g && !g.disabled) { ev.preventDefault(); g.click(); return; }
+  }
   if (ev.key === 'Enter' && (ev.ctrlKey || ev.metaKey) && ev.target.dataset && ev.target.dataset.sqlq !== undefined) { ev.preventDefault(); sqlRunConsole(); return; }
   if (ev.target.id === 'pw-ed') { // the test editor: Tab indents, Ctrl+Enter runs
     if (ev.key === 'Enter' && (ev.ctrlKey || ev.metaKey)) { ev.preventDefault(); pwRunNow(); return; }
@@ -7049,6 +7267,7 @@ function routeHash() {
   else if (h === 'mesq' || h === 'practice') { S.tab = 'practice'; S.view = 'practice'; S.params = {}; }
   else if (h === 'xulase') { S.tab = 'practice'; S.view = 'summary'; S.params = { ch: 'all' }; }
   else if (h === 'isareler') { S.tab = 'progress'; S.view = 'hl'; S.params = {}; }
+  else if (t === 'ders' && act && lmOf(act)) { S.tab = 'book'; S.view = 'lmplay'; S.params = { sid: act }; }
   else if (t === 'magaza') { S.tab = 'practice'; S.view = 'store'; S.params = { sc: own(scById, act) ? act : null }; }
   else if (t === 'bugov') { S.tab = 'practice'; S.view = 'hunt'; S.params = { lv: /^[1-9]$/.test(act || '') && BHL(+act) ? +act : 0 }; }
   else if (t === 'reliz') { S.tab = 'practice'; if (own(scById, act)) { S.view = 'store'; S.params = { sc: act, ver: REL_D.ver }; } else { S.view = 'release'; S.params = {}; } }

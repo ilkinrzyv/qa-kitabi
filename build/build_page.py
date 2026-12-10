@@ -10,7 +10,8 @@ assert '</script' not in js.lower()
 
 FONTS = ('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600'
          '&family=IBM+Plex+Sans:wght@400;500;600;700'
-         '&family=Literata:ital,opsz,wght@0,7..72,400..700;1,7..72,400..700&display=swap')
+         '&family=Literata:ital,opsz,wght@0,7..72,400..700;1,7..72,400..700'
+         '&family=Nunito:wght@600;700;800&display=swap')
 
 page = f'''<title>İnteraktiv QA Kitabı</title>
 <meta name="claude:viewport-fit-sides" content="cover">
