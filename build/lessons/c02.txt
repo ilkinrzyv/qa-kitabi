@@ -1,0 +1,250 @@
+=== c2s1
+@kart öyrən Test yalnız “var” deyə bilər
+**Prinsip 1** (Testing shows the presence of defects, not their absence). Test yalnız “burada defekt var” deyə bilər. “Burada heç bir defekt yoxdur” demək isə mümkün deyil.
+
+100 test keçdisə, bu o deməkdir ki, bu 100 yoxlamada problem çıxmadı — 101-ci yoxlamada çıxa bilər. Həkim müayinəsi kimi: analizlər yaxşı çıxıb, amma bu, insanın tamamilə sağlam olduğuna 100% zəmanət deyil.
+
+@kart yoxla
+@sual q2-1
+
+@kart öyrən Hesabatda necə yazmalı
+Hesabatda “məhsulda defekt yoxdur” yazma. Belə yaz: “Planlaşdırılmış testlər icra olundu, açıq kritik defekt yoxdur.”
+
+İnam testlərin sayından yox, **əhatəsindən** gəlir: vacib tələblər yoxlanıbmı, riskli sahələr dərindən test olunubmu? Ona görə hesabatda nəyi yoxladığın və nəyi yoxlamadığın açıq yazılır.
+
+@kart nümunə
+
+@kart növbən düz
+Peşəkar hesabat cümləsini qur: əvvəl fakt, sonra açıq defektlər, sonda qalan risk.
+@cavab 120 testdən 118-i keçdi; | açıq Blocker və Critical defekt yoxdur; | yük testi aparılmayıb — risk qalır.
+@artıq baq qalmayıb. | məhsul tam işləkdir;
+@izah
+Yaxşı hesabat rəqəmlə başlayır, açıq defektləri ciddiliyi ilə deyir və yoxlanmayan sahəni risk kimi göstərir. “Baq qalmayıb” və “tam işləkdir” isə testin sübut edə bilmədiyi şeyi iddia edir (Prinsip 1). Blocker və Critical ən ciddi defektlərdir (Fəsil 12).
+
+@kart yadda
+
+=== c2s2
+@kart öyrən Hər şeyi yoxlamaq olmur
+**Prinsip 2** (Exhaustive testing is impossible). Bütün girişləri və kombinasiyaları yoxlamaq mümkün deyil.
+
+4 rəqəmli PIN kodda 10 000 kombinasiya var. 8 simvollu şifrədə isə 62 simvol işlənə bilər (26 kiçik hərf, 26 böyük hərf, 10 rəqəm): bu, 62⁸ ≈ 218 trilyon variant deməkdir. Saniyədə bir test etsən, təxminən 7 milyon il çəkər.
+
+@kart yoxla
+Prinsip 2-dən hansı nəticə çıxır?
+- [ ] Hər şeyi yoxlaya bilmiriksə, test etməyə dəyməz
+- [x] Hər şeyi yox, ən vacibini test etmək lazımdır
+- [ ] Bütün variantları avtomatik testə vermək lazımdır
+- [ ] Yalnız ən asan halları yoxlamaq kifayətdir
+@izah
+Məqsəd hər şeyi yox, ən vacibini test etməkdir. “Test etməyə dəyməz” fikri Prinsip 2-ni yanlış başa düşməkdir. Variantların sayı avtomatik test üçün də praktik olaraq həddən artıq böyükdür.
+
+@kart öyrən Necə seçirik?
+Testləri risklərə və prioritetlərə görə seçirik — buna **riskə əsaslanan test** (risk-based testing) deyilir. Risk = ehtimal × təsir. Ehtimal — defektin orada olma şansı: mürəkkəb kod, yeni funksiya. Təsir — defekt çıxsa, nə qədər zərər verər: pul, təhlükəsizlik, istifadəçi sayı.
+
+Test dizayn texnikaları (Fəsil 8–9) da kömək edir: az testlə çox defekt tapırıq. Bu, “təsadüfi az test” deyil, “ağılla seçilmiş az test”dir.
+
+@kart nümunə
+
+@kart növbən cüt
+Risk = ehtimal × təsir. Hər sahəni öz qiyməti ilə cütlə.
+- Yeni, mürəkkəb ödəniş modulu = Ehtimal yüksək, təsir yüksək
+- Yeni bayram animasiyası = Ehtimal yüksək, təsir aşağı
+- İllərdir dəyişməyən sadə login = Ehtimal aşağı, təsir yüksək
+- Köhnə “Haqqımızda” mətni = Hər ikisi aşağı
+@izah
+Yeni və mürəkkəb kodda ehtimal yüksəkdir. Pula, təhlükəsizliyə və çox istifadəçiyə toxunan yerdə isə təsir yüksəkdir. Ödənişdə ikisi də yüksəkdir, ona görə o, birinci və dərin test olunur. Animasiya yenidir, amma pozulsa, zərəri azdır. Login köhnədir, amma pozulsa, heç kim daxil ola bilməz.
+
+@kart yadda
+
+=== c2s3
+@kart öyrən Tester tələblər yazılanda qoşulur
+**Prinsip 3** (Early testing saves time and money). Tester layihəyə kod hazır olanda yox, tələblər yazılanda qoşulmalıdır.
+
+Buna **shift left** (sola sürüşdürmə) da deyirlər: test prosesin əvvəlinə keçir.
+
+@kart yoxla
+Tələbdə yazılıb: “İstifadəçi şifrəsini dəyişə bilər.” Köhnə şifrə soruşulacaqmı? Bu sualı ən ucuz nə vaxt vermək olar?
+- [x] Tələb mərhələsində
+- [ ] Kod yazılandan sonra
+- [ ] Test mərhələsində
+- [ ] Relizdən sonra
+@izah
+Tələb mərhələsində bu, sadəcə bir sualdır. Kod yazılandan sonra tapılsa, dizayn, kod və test işi yenidən görülməlidir.
+
+@kart öyrən Sənəd oxumaq da testdir
+Tələbləri və dizayn maketlərini oxu, sual ver. Bu da testdir — **statik test** (Fəsil 7).
+
+Erkən testin formaları: tələblərin review-u, maketlərə baxış (boş vəziyyət, xəta mesajı, uzun mətn necə görünür?), qəbul meyarlarını (acceptance criteria) proqramçı və Product Owner ilə birlikdə yazmaq.
+
+@kart nümunə
+
+@kart növbən seç
+Kod hələ yazılmayıb. Tester indi hansı işləri görə bilər?
+- [x] Tələbdəki qeyri-müəyyən sözü soruşmaq
+- [ ] Düzəldilmiş baqı yenidən yoxlamaq
+- [x] Maketdə xəta mesajına baxmaq
+- [ ] Səhifənin açılma sürətini ölçmək
+- [x] Qəbul meyarlarını birlikdə yazmaq
+@izah
+Tələb, maket və qəbul meyarları koddan əvvəl yaranır, ona görə onlarla indi işləmək olar: defekt yarandığı ən erkən nöqtədə — çox vaxt sənəddə — tutulur. Düzəlişi və sürəti yoxlamaq üçün isə işləyən proqram lazımdır.
+
+@kart yadda
+
+=== c2s4
+@kart öyrən Defektlər qruplaşır
+**Prinsip 4** (Defects cluster together). Defektlərin çoxu az sayda modulda cəmlənir. Bu, Pareto prinsipinə bənzəyir: problemlərin təxminən 80%-i sistemin 20%-indən çıxır.
+
+Onlayn mağazada defektlərin çoxu ödəniş və endirim modullarındadır, çünki ən mürəkkəb məntiq oradadır.
+
+@kart öyrən Niyə məhz orada?
+- **Mürəkkəblik:** çox şərtli məntiq (endirimlər, vergilər, statuslar) səhvə daha açıqdır.
+- **Dəyişiklik tezliyi:** hər dəyişiklik yeni risk gətirir.
+- **İnteqrasiya nöqtələri:** ödəniş, SMS, xəritə kimi xarici servislərlə əlaqə.
+- **Texniki borc:** köhnə, sənədsiz, “toxunmağa qorxulan” kod.
+
+@kart yoxla
+@sual q2-4
+
+@kart öyrən Testi harada dərinləşdirmək
+Defekt çox tapılan yerə daha çox test ayır. Bu yerləri defekt statistikası (məsələn, Jira hesabatları) göstərir.
+@diqqət Bir modulda az baq tapılması hələ onun yaxşı olduğunu göstərmir: modul az test olunmuş da ola bilər.
+
+@kart nümunə
+
+@kart növbən seç
+Yeni relizdə hansı modulları daha dərin test edərdin? Riskli olanları seç.
+- [x] Endirim və vergi hesablaması
+- [ ] 2 ildir dəyişməyən “Əlaqə” səhifəsi
+- [x] Hər həftə dəyişən səbət
+- [x] SMS servisi ilə əlaqə
+- [ ] Sadə statik mətn bloku
+- [x] Köhnə, sənədsiz ödəniş kodu
+@izah
+Mürəkkəb məntiq (endirim, vergi), tez-tez dəyişən modul, xarici servislə əlaqə və texniki borc defektlərin toplandığı yerlərdir. Dəyişməyən sadə səhifələr daha az risklidir, amma tamam unudulmur: qısa exploratory sessiya kor nöqtənin qarşısını alır.
+
+@kart yadda
+
+=== c2s5
+@kart öyrən Eyni dərman işləmir
+**Prinsip 5** (Tests wear out). Eyni testləri təkrar-təkrar icra etsən, onlar yeni defekt tapmağı dayandırır.
+
+Fermer həmişə eyni dərmanı işlətsə, zərərvericilər ona qarşı davamlı olur. **Pestisid paradoksu** (pesticide paradox) adı da buradandır.
+
+@kart yoxla
+@sual q2-5
+
+@kart öyrən Təzələ, amma regression-u saxla
+Testləri mütəmadi nəzərdən keçir, yeni ssenarilər və yeni test data əlavə et, exploratory test et.
+
+Regression testlərinin təkrarı isə faydalıdır: köhnə funksiyaların sınmadığını təsdiqləyir. Sadəcə yeni defekt tapmaq üçün yeni testlər lazımdır.
+
+@kart nümunə
+
+@kart növbən cüt
+Test dəstini təzələmək üçün dörd dəyişiklik. Hər birini növü ilə cütlə.
+- Uzun, Azərbaycan hərfli ad = Yeni data
+- Müştəri şikayətindən götürülən yol = Yeni ssenari
+- Testləri başqa üsulla seçmək (BVA) = Yeni texnika
+- Hazır addımsız, sərbəst kəşf = Exploratory sessiya
+@izah
+Yeni data eyni ssenarini fərqli dəyərlərlə yoxlayır. Yeni ssenari real baqlardan və şikayətlərdən gəlir. Yeni texnika testləri başqa üsulla seçir (məsələn, sərhəd dəyərləri, Fəsil 8) və başqa növ defektləri tutur. Exploratory sessiya isə məqsədlə (charter) və yeni gözlə kəşfdir.
+
+@kart yadda
+
+=== c2s6
+@kart öyrən Hər məhsula öz yanaşma
+**Prinsip 6** (Testing is context dependent). Hər məhsul üçün ayrı yanaşma lazımdır.
+
+| Məhsul | Ən vacib test sahələri |
+| --- | --- |
+| Bank tətbiqi | Təhlükəsizlik, hesablamaların dəqiqliyi |
+| Mobil oyun | Performans (FPS), cihaz uyğunluğu |
+| Tibbi avadanlıq | Etibarlılıq, standartlara uyğunluq |
+| Xəbər saytı | Yüklənmə sürəti, yüksək trafik |
+
+@kart öyrən Universal test planı yoxdur
+Hər layihədə özündən soruş: burada ən böyük risk nədir?
+
+Kontekstə bunlar daxildir: domen (maliyyə, səhiyyə, oyun), istifadəçilər, qanun və standartlar, texnologiya (veb, mobil, API) və layihənin özü (büdcə, vaxt, komanda).
+
+@kart yoxla
+Startapda tester exploratory testə və kritik yolların avtomatlaşdırılmasına fokuslanır, az sənəd yazır. Böyük bankda isə audit üçün izlənə bilən test case-lər və formal hesabatlar tələb olunur. Hansı yanaşma düzgündür?
+- [ ] Yalnız bankdakı
+- [ ] Yalnız startapdakı
+- [x] İkisi də — öz kontekstində
+- [ ] Heç biri — universal plan lazımdır
+@izah
+Startapda sürət və öyrənmə vacibdir, bankda isə audit və izlənə bilmə. Hər yanaşma öz kontekstində düzgündür — Prinsip 6 məhz budur.
+
+@kart nümunə
+
+@kart növbən seç
+Eyni “login” funksiyası. Bank tətbiqində hansı yoxlamalar ön plandadır?
+- [x] İki faktorlu doğrulama
+- [x] Bloklanma qaydaları
+- [ ] Qonaq rejimi
+- [x] Sessiya vaxtı
+- [ ] İrəliləyişin itməməsi
+@izah
+Bankda login təhlükəsizlik deməkdir: iki faktorlu doğrulama, yanlış cəhdlərdən sonra bloklanma, sessiyanın vaxtında bağlanması. Qonaq rejimi və irəliləyişin itməməsi mobil oyun üçün vacibdir. Eyni funksiya kontekstə görə fərqli test olunur.
+
+@kart yadda
+
+=== c2s7
+@kart öyrən “Defektsiz” hələ “uğurlu” demək deyil
+**Prinsip 7** (Absence-of-defects fallacy) — defektsizlik yanılması. Defektsiz proqram hələ uğurlu proqram deyil. Məhsul istifadəçinin ehtiyacını ödəmirsə, defektlərin olmaması onu xilas etmir.
+
+Misal: mükəmməl işləyən, amma heç kimin ehtiyac duymadığı funksiya.
+
+@kart yoxla
+@sual q2-7
+
+@kart öyrən İki sualı da ver
+Yalnız “tələbə uyğundurmu?” (verification) deyil, “istifadəçiyə lazımdırmı?” (validation) sualını da ver.
+
+Komanda yalnız tələbə baxanda tələbin özünün səhv ola biləcəyini unudur. Tələblər bəzən istifadəçinin yox, şirkətin daxili təsəvvürünü əks etdirir.
+
+@kart nümunə
+
+@kart növbən cüt
+Fəslin prinsiplərini təkrarla. Hər fikri öz prinsipi ilə cütlə.
+- Testlər keçsə də, baq qala bilər = Prinsip 1
+- Bütün variantları yoxlamaq olmur = Prinsip 2
+- Eyni testlər artıq yeni baq tapmır = Prinsip 5
+- Səhvsiz işləyir, amma heç kim işlətmir = Prinsip 7
+@izah
+Prinsip 1 testin limitidir: keçən test defektin yoxluğunu sübut etmir. Prinsip 2: tam test mümkün deyil. Prinsip 5: köhnəlmiş testlər yeni defekt tapmır. Prinsip 7 isə məhsulun dəyəri haqqındadır: defekt olmasa belə, məhsul faydasız ola bilər.
+
+@kart yadda
+
+=== c2s9 Həll olunmuş nümunələr
+@kart öyrən Menecer testləri azaltmaq istəyir
+Komanda 2 ildir eyni 200 regression testini icra edir. Son 6 ayda testlər heç bir defekt tapmayıb. Menecer deyir: “Deməli məhsulumuz səhvsizdir, testləri azaldaq.”
+
+Bu fikirdə hansı prinsiplər pozulur və nə təklif edərdin? Həlli açmazdan əvvəl özün fikirləş.
+
+@kart növbən seç
+Menecerin fikrində hansı prinsiplər pozulur?
+- [x] Test defektin varlığını göstərir
+- [ ] Erkən test qənaət edir
+- [x] Testlər köhnəlir
+- [ ] Test kontekstdən asılıdır
+- [ ] Defektlər qruplaşır
+@izah
+“Testlər defekt tapmır, deməli səhv yoxdur” fikri Prinsip 1-i pozur: defektin tapılmaması onun yoxluğunu sübut etmir. 2 ildir dəyişməyən testlər isə köhnəlib — Prinsip 5.
+
+@kart nümunə c2s9
+
+@kart yoxla
+Menecer davam edir: “Onda regression testlərini tamam dayandıraq.” Doğru cavab hansıdır?
+- [ ] Bəli: testlər köhnəlib, faydası yoxdur
+- [x] Xeyr: regression köhnə funksiyaları qoruyur
+- [ ] Bəli: Prinsip 1-ə görə test heç nə sübut etmir
+- [ ] Xeyr: regression həmişə yeni defekt tapır
+@izah
+Regression dəsti köhnə funksiyaların sınmadığını təsdiqləyir, onun təkrarı faydalıdır. Pestisid paradoksu yeni defekt tapmaqla bağlıdır: bunun üçün testlər yenilənir, regression isə qalır.
+
+@kart yadda
+- Defektin tapılmaması onun yoxluğunu sübut etmir (Prinsip 1).
+- Köhnəlmiş testlər yenilənir: yeni ssenari, yeni data, exploratory (Prinsip 5).
+- Testləri azaltmaq qərarı risk analizi ilə verilir, “defekt tapılmır” arqumenti ilə yox.

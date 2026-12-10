@@ -1,0 +1,261 @@
+=== c1s1
+@kart öyrən Test nədir
+**Test** (testing) — proqramın gözlənildiyi kimi işləyib-işləmədiyini yoxlamaq və problemləri tapmaq prosesidir. Avtomobil zavodunda hər maşın satışa çıxmazdan əvvəl yoxlanılır: əyləc, işıqlar, mühərrik. Proqram da istifadəçiyə çatmazdan əvvəl yoxlanılır.
+
+Test yalnız proqramı işə salmaq deyil. Planlaşdırma, tələbləri oxumaq, test case yazmaq, sənədləri nəzərdən keçirmək və nəticələri hesabata çevirmək də testin hissəsidir.
+
+@kart öyrən Testin məqsədləri
+ISTQB testin məqsədlərini sadalayır. Onlardan bəziləri:
+- tələbləri, user story-ləri, dizaynı və kodu qiymətləndirmək;
+- nasazlıqları üzə çıxarıb defektləri tapmaq;
+- keyfiyyətin yetərsiz olması riskini azaltmaq;
+- maraqlı tərəflərə (stakeholders) qərar üçün məlumat vermək;
+- məhsulun keyfiyyətinə inam yaratmaq.
+
+Məqsədlər kontekstdən asılıdır: unit testdə əsas məqsəd defekt tapmaq, qəbul testində isə məhsulun hazır olduğuna inam yaratmaq ola bilər.
+
+@kart öyrən Testin iki sualı
+- **Verification** (yoxlama): “Məhsulu düzgün qururuqmu?” Yəni məhsul sənəddəki tələblərə uyğundurmu?
+- **Validation** (təsdiqləmə): “Düzgün məhsulu qururuqmu?” Yəni məhsul istifadəçinin real ehtiyacını ödəyirmi?
+
+Məhsul tələbə tam uyğun ola bilər, amma yenə də istifadəçiyə yaramaya bilər.
+
+@kart yoxla
+@sual q1-1
+
+@kart nümunə
+
+@kart növbən seç
+Bunlardan hansılar testin məqsədləridir? Hamısını seç.
+- [x] Defektləri tapmaq
+- [ ] Defekt olmadığını sübut etmək
+- [x] Riski azaltmaq
+- [x] Qərar üçün məlumat vermək
+- [ ] Defekti kodda düzəltmək
+- [x] Keyfiyyətə inam yaratmaq
+@izah
+Test defektləri tapır, keyfiyyət riskini azaldır, maraqlı tərəflərə qərar üçün məlumat verir və məhsula inam yaradır. Defektin olmadığını isə sübut edə bilməz: test yalnız defektlərin varlığını göstərir (Prinsip 1). Defekti kodda düzəltmək debugging-dir, onu adətən proqramçı edir (1.6).
+
+@kart yadda
+
+=== c1s2
+@kart öyrən Üç söz, üç sual
+Bu üç söz tez-tez bir-birinin yerinə işlədilir, amma mənaları fərqlidir.
+
+- **QA** (Quality Assurance, keyfiyyətin təminatı): “Prosesimiz keyfiyyətli nəticə verəcəkmi?” Fokus — proses, problemlərin qarşısını almaq.
+- **QC** (Quality Control, keyfiyyətə nəzarət): “Hazır məhsul standarta cavab verirmi?” Fokus — məhsul, problemi aşkar etmək.
+- **Testing** (test): “Burada hansı problem var?” Fokus — konkret yoxlama hərəkətləri.
+
+@kart öyrən Restoran misalı
+- **QA** — mətbəxdəki gigiyena qaydaları, resept standartları, aşpazların təlimi.
+- **QC** — yemək zala çıxmazdan əvvəl baş aşpazın onu yoxlaması.
+- **Testing** — baş aşpazın şorbanın dadına baxması, yəni konkret yoxlama hərəkəti.
+
+@kart yoxla
+@sual q1-12
+
+@kart öyrən Üçü necə əlaqəlidir?
+Testing QC-nin əsas formasıdır. QA və QC isə iki ayrı yanaşmadır: QC məhsula baxır və tapılanı düzəltdirir, QA prosesə baxır və səhvin qarşısını almağa çalışır.
+
+Test nəticələri ikisinə də lazımdır: QC-də defektləri düzəltmək, QA-da proseslərin nə qədər yaxşı işlədiyini görmək üçün. QA yalnız tester-in işi deyil: layihədəki hər kəs ona cavabdehdir.
+
+@kart nümunə
+
+@kart növbən cüt
+Dondurma fabrikini düşün. Hər işi öz anlayışı ilə cütlə.
+- Avadanlığın təmizlənmə qaydası = QA
+- Hazır partiyanın standartla yoxlanması = QC
+- Bir qutunu tərəziyə qoyub baxmaq = Testing
+@izah
+Təmizlənmə qaydası prosesdir və problemin qarşısını alır — QA. Hazır partiyanın yoxlanması məhsula baxır — QC. Bir qutunu çəkmək isə konkret yoxlama hərəkətidir — testing.
+
+@kart yadda
+
+=== c1s3
+@kart öyrən Bir zəncirin üç halqası
+1. **Error / Mistake** (səhv) — insanın etdiyi yanlışlıq. Proqramçı düsturu səhv yazır, analitik tələbi yanlış başa düşür.
+2. **Defect / Bug / Fault** (defekt, baq) — həmin səhvin kodda və ya sənəddə qoyduğu iz.
+3. **Failure** (nasazlıq) — defektli hissə işə düşəndə istifadəçinin gördüyü yanlış davranış.
+
+@kart öyrən Hər defekt nasazlığa çevrilmir
+Defektli kod heç vaxt işə düşmürsə (məsələn, heç kimin açmadığı köhnə funksiyada), istifadəçi heç nə görmür.
+
+Əksinə, nasazlığı defektdən başqa şeylər də yarada bilər: serverin yaddaşı dolub, internet kəsilib.
+
+@kart yoxla
+@sual q1-4
+
+@kart nümunə
+
+@kart növbən cüt
+Tələb: 18 və yuxarı yaş qəbul olunur. Proqramçı şərti `age >= 18` əvəzinə `age > 18` yazıb. Hər hadisəni zəncirin halqası ilə cütlə.
+- Proqramçı `>=` əvəzinə `>` yazır = Error (səhv)
+- Kodda `age > 18` şərti qalır = Defect (defekt)
+- 18 yaşlı istifadəçi rədd edilir = Failure (nasazlıq)
+@izah
+Səhv insanın hərəkətidir: proqramçı yanlış işarə yazır. Onun kodda qalan izi defektdir. 18 yaşlı istifadəçi qeydiyyatdan keçmək istəyəndə defektli hissə işə düşür və onu rədd edir — bu, nasazlıqdır.
+
+@kart yadda
+
+=== c1s4
+@kart öyrən Pul, reputasiya, həyat
+- **Pul.** Defekt nə qədər gec tapılsa, düzəlişi o qədər baha başa gəlir. Canlı sistemdə (production) tapılan səhv təcili düzəliş, itirilmiş müştərilər və pul itkisi deməkdir.
+- **Reputasiya.** Ödəniş zamanı çökən tətbiqdən istifadəçi bir daha alış etmir.
+- **Təhlükəsizlik və həyat.** Tibbi avadanlıq, aviasiya, avtomobil proqramlarında defekt insan həyatına təsir edə bilər.
+
+@kart yoxla
+@sual q1-6
+
+@kart öyrən Test layihəyə daha nə verir
+- Defektləri sərfəli yolla üzə çıxarır ki, debugging onları aradan qaldıra bilsin.
+- Keyfiyyəti qiymətləndirib reliz kimi qərarlara məlumat verir.
+- Layihədə istifadəçinin ehtiyaclarını təmsil edir: real istifadəçiləri hər addıma cəlb etmək baha başa gəlir.
+- Müqavilə, qanun və ya standart tələb edəndə bu öhdəliyi yerinə yetirir.
+
+@kart öyrən Real misallar
+- **Knight Capital (2012).** Birja ticarəti şirkəti yeni kodu serverlərə yerləşdirəndə köhnə, istifadə olunmayan funksiya təsadüfən aktivləşdi. Təxminən 45 dəqiqədə şirkət 440 milyon dollar itirdi.
+- **Ariane 5 (1996).** Avropa raketi buraxılışdan təxminən 37 saniyə sonra partladı. Əvvəlki raketdən götürülmüş kodda böyük ədəd daha kiçik tipə çevriləndə daşma (overflow) baş verdi.
+
+@kart nümunə
+
+@kart növbən variant
+Hansı fikir doğrudur?
+- [ ] Test keyfiyyəti özü yaradır
+- [x] Test keyfiyyəti ölçür, keyfiyyəti komanda yaradır
+- [ ] Vaxt azdırsa, testi qısaltmaq riski yox edir
+- [ ] Çox test yazılsa, keyfiyyət öz-özünə artır
+@izah
+Test keyfiyyəti ölçür və problemləri göstərir. Keyfiyyəti isə komanda yaradır: aydın tələb, yaxşı kod, düzəlişlər. Testi qısaltmaq riski yox etmir, sadəcə görünməz edir. Tester-in dəyəri riskləri vaxtında və aydın göstərməsindədir.
+
+@kart yadda
+
+=== c1s5
+@kart öyrən Təkcə düymə basmaq deyil
+Tester-in gündəlik işi:
+- tələbləri oxuyub sual vermək və qeyri-müəyyən yerləri tapmaq;
+- test case və checklist yazmaq;
+- testləri icra etmək — manual və ya avtomatik;
+- tapdığı defektləri bug report kimi qeyd etmək;
+- düzəldilmiş defektləri yenidən yoxlamaq;
+- komanda görüşlərində keyfiyyət riskləri barədə danışmaq.
+
+@kart öyrən Lifti düşün
+Proqramçı “bu necə işləyəcək?” sualını verir. Tester isə lifti başqa gözlə görür:
+- İçəridə heç kim olmasa nə olar?
+- Maksimum çəki aşılsa?
+- İki mərtəbənin düyməsi eyni anda basılsa?
+- Qapı bağlanarkən kimsə əlini qoysa?
+
+@kart yoxla
+@sual q1-7
+
+@kart öyrən Faktlarla danış
+Yaxşı tester-in keyfiyyətləri: test, texniki və sahə bilikləri (məsələn, bank və ya e-ticarət), diqqət, maraq, məntiq, səbr, istifadəçi kimi düşünmək. Ən vacib bacarıqlardan biri ünsiyyətdir: defekti kimisə incitmədən, faktlarla izah etmək.
+
+**Təsdiq meyli** (confirmation bias): insan öz işinin düzgün olduğuna inanmağa meyillidir və pis xəbəri çətin qəbul edir. Proqramçı bug report-u şəxsi tənqid kimi oxuya bilər. Ona görə report faktlarla yazılır, söhbətin məqsədi isə ortaq olur: daha yaxşı məhsul.
+
+@kart nümunə
+
+@kart növbən düz
+Hər biri 15 AZN olan 2 məhsulu səbətə əlavə edirsən, cəm 15 AZN göstərilir. Proqramçıya faktlarla yaz. Cümləni qur: ssenari + gözlənilən + faktiki.
+@cavab 2 məhsulu səbətə əlavə edəndə | gözlənilən cəm 30 AZN, | faktiki cəm 15 AZN.
+@artıq Proqramçı yenə səhv edib. | Səbət pis işləyir.
+@izah
+Faktlar hamı üçün eynidir: hansı ssenaridə, nə gözlənilirdi, nə alındı. “Proqramçı səhv edib” şəxsə yönəlir, “pis işləyir” isə heç nə demir. Şəxsə yox, məhsula fokuslan.
+
+@kart yadda
+
+=== c1x1
+@kart öyrən Test və debugging
+- **Test** nasazlığı (failure) və ya defekti tapır və göstərir. Bunu tester edir.
+- **Debugging** (sazlama) defektin kodda harada olduğunu tapır, onu düzəldir və düzəlişi yoxlayır. Bunu adətən proqramçı edir.
+
+Ardıcıllıq belədir: tester nasazlığı tapır və bug report yazır → proqramçı debugging edir və düzəldir → tester düzəlişi yoxlayır (retest) və regression aparır.
+
+@kart öyrən Kök səbəb
+**Kök səbəb** (root cause) — səhvin (error) baş verməsinin əsas səbəbidir. 1.3-dəki endirim misalında (10% yerinə 1%) defekt kodda “0.1 yerinə 0.01” yazılmasıdır. Kök səbəb isə dərində ola bilər: tələbdə faizin necə yazılacağı göstərilməyib, kod review aparılmayıb.
+
+Kök səbəbi aradan qaldıranda eyni tip defektlər bir daha yaranmır: tələb şablonu dəyişir, review məcburi olur. Bu, artıq QA işidir.
+
+@kart öyrən Testware və izlənə bilmə
+**Testware** — test prosesində yaranan bütün iş məhsullarıdır: test planı, test case-lər və checklist-lər, test data, avtomatik test skriptləri, bug report-lar, test hesabatları. Testware növbəti relizlərdə təkrar işlədilir, ona görə səliqə ilə saxlanılır və versiyalanır.
+
+**İzlənə bilmə** (traceability) — tələb, test case, test nəticəsi və defekt arasındakı əlaqədir. Tələb dəyişəndə hansı testləri yeniləmək lazım olduğu məhz bu əlaqə sayəsində görünür.
+
+@kart yoxla
+@sual q1-9
+
+@kart nümunə
+
+@kart növbən düz
+Müştəri 10% yerinə 1% endirim görür. “Niyə?” sualını təkrar ver və nasazlıqdan kök səbəbə doğru sırala.
+@cavab Müştəri az endirim görür | Kodda 0.01 yazılıb | Tələbdə faizin formatı yoxdur | Tələb şablonunda belə sahə yoxdur
+@artıq Tester baqı gec tapıb
+@izah
+Hər addım əvvəlkinin səbəbidir. Endirim niyə azdır? Kodda 0.01 yazılıb. Niyə? Tələbdə faizin formatı göstərilməyib. Niyə? Tələb şablonunda belə sahə yoxdur. Son cavab düzəldiləcək yeri göstərir: şablon dəyişəndə eyni tip defektlər bir daha yaranmır.
+
+@kart yadda
+
+=== c1x2
+@kart öyrən Keyfiyyət — bütün komandanın işi
+**Bütün komanda yanaşması** (whole team approach): keyfiyyət yalnız tester-in deyil, bütün komandanın məsuliyyətidir.
+
+Tester komandanın bərabərhüquqlu üzvüdür: Product Owner ilə qəbul meyarlarını yazır, proqramçı ilə unit testləri və avtomatlaşdırmanı müzakirə edir, analitiklə tələbləri nəzərdən keçirir. Komandanın hər üzvü test işinə qoşula bilər, amma hər kəs öz güclü tərəfini gətirir.
+
+@kart öyrən Müəllif öz səhvini çətin görür
+**Testin müstəqilliyi** (independence of testing). Müəllif nə yazmaq istədiyini bilir və gözü “düzgün”ü oxuyur. Ona görə testi başqa birinin etməsi daha çox defekt tapır.
+
+Müstəqilliyin dörd səviyyəsi var: yoxdur, aşağı, orta və yüksək. Test edən müəllifdən nə qədər uzaqdırsa, müstəqillik o qədər yüksəkdir.
+
+@kart öyrən Üstünlüklər və risklər
+- **Üstünlükləri:** fərqli baxış başqa növ nasazlıqları tapır; tester müəllifin və maraqlı tərəflərin fərziyyələrini yoxlayır.
+- **Riskləri:** tester komandadan təcrid olunur, ünsiyyət zəifləyir; proqramçılar keyfiyyəti “tester-in işi” sanır; tester gecikmələrin günahkarı və ya darboğaz kimi görünür.
+
+Praktikada müxtəlif müstəqillik səviyyələri birlikdə işlədilir: hər test səviyyəsində fərqli müstəqillik doğru seçimdir.
+
+@kart növbən cüt
+Kim test edir? Hər halı müstəqillik səviyyəsi ilə cütlə.
+- Proqramçı öz kodunu yoxlayır = Yoxdur
+- Həmkar proqramçı yoxlayır = Aşağı
+- Komandanın tester-i yoxlayır = Orta
+- Xarici test şirkəti yoxlayır = Yüksək
+@izah
+Müəllifin özü yoxlayanda müstəqillik yoxdur. Eyni komandadan həmkar proqramçı — aşağı, komandadakı tester — orta, ayrıca test komandası və ya xarici şirkət — yüksək müstəqillikdir. Test edən müəllifdən nə qədər uzaqdırsa, baxış o qədər fərqlidir.
+
+@kart yoxla
+@sual q1-11
+
+@kart nümunə
+
+@kart yadda
+
+=== c1s7 Həll olunmuş nümunələr
+@kart öyrən Bank: gündəlik limit
+Bank tətbiqində analitik tələb sənədində pul köçürməsinin gündəlik limitini 5000 AZN əvəzinə 500 AZN yazıb. Proqramçı sənədə uyğun kod yazıb. Müştəri 1000 AZN köçürmək istəyəndə “Limit aşılıb” xətası alır.
+
+Burada error, defect və failure-ı tapacağıq. Həlli açmazdan əvvəl özün fikirləş.
+
+@kart yoxla
+Bu hadisədə səhvi (error) kim edib?
+- [x] Analitik
+- [ ] Proqramçı
+- [ ] Müştəri
+- [ ] Tester
+@izah
+Analitik limiti yanlış yazıb. Proqramçı isə sənədə düzgün əməl edib: səhvi həmişə proqramçı etmir.
+
+@kart növbən seç
+Defekt harada var? Hamısını seç.
+- [x] Tələb sənədində
+- [x] Kodda
+- [ ] Müştərinin kartında
+- [ ] İnternet bağlantısında
+@izah
+Defekt səhvin qoyduğu izdir. Bu iz iki yerdədir: sənəddəki “500” rəqəmində və həmin rəqəmlə yazılmış kodda. “Limit aşılıb” xətasını kart və ya internet yox, yanlış limit yaradır.
+
+@kart nümunə c1s7
+
+@kart yadda
+- Səhvi təkcə proqramçı yox, analitik də edə bilər.
+- Defekt həm sənəddə, həm də kodda ola bilər.
+- Bu defekti ən ucuz yolla tələb mərhələsində tutmaq olardı: tester sənədi oxuyarkən limit barədə soruşa bilərdi.
